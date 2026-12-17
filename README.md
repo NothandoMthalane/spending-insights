@@ -44,3 +44,7 @@ src/
   utils/          money, dates and client setup
 e2e/              end-to-end tests
 ```
+
+## Copyright
+
+Copyright (c) 2026 Nothando Mthalane. All rights reserved. Shared solely for technical evaluation.

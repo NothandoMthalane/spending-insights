@@ -1,0 +1,19 @@
+name: PR title
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  title:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash .github/scripts/check-pr-title.sh
+        env:
+          # Passed as a variable so the title is never read as shell code.
+          PR_TITLE: ${{ github.event.pull_request.title }}
