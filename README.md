@@ -18,6 +18,25 @@ npm run dev
 
 Then open http://localhost:3000.
 
+## Run it with Docker
+
+```sh
+docker compose up --build
+```
+
+Then open http://localhost:3000. No environment variables are needed. The container runs as a non-root user and reports its health from `/api/health`:
+
+```sh
+docker ps   # STATUS shows (healthy) once the app is up
+```
+
+Without Compose:
+
+```sh
+docker build -t spending-insights .
+docker run -p 3000:3000 spending-insights
+```
+
 ## Scripts
 
 | Command                | What it does                         |

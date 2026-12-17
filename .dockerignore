@@ -1,0 +1,12 @@
+.git
+.github
+.next
+node_modules
+coverage
+docs
+e2e
+.env*
+*.md
+!README.md
+Dockerfile
+.dockerignore
