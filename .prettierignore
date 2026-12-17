@@ -1,0 +1,4 @@
+package-lock.json
+src/__generated__
+/*.md
+!/README.md
