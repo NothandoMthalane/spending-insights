@@ -2,3 +2,15 @@
 docs/*
 !docs/adr/
 !docs/runbook.md
+
+node_modules/
+.next/
+out/
+coverage/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+.DS_Store
+.vercel
+src/__generated__/

@@ -1,0 +1,46 @@
+# Spending Insights
+
+A responsive dashboard that shows a customer what they spent, what changed and which payments are behind it. It runs on mocked data.
+
+The app is at an early stage: the project is set up and the dashboard pages are still to be built.
+
+## Requirements
+
+- Node 24 (`nvm use` picks it up from `.nvmrc`)
+- npm
+
+## Run it
+
+```sh
+npm ci
+npm run dev
+```
+
+Then open http://localhost:3000.
+
+## Scripts
+
+| Command                | What it does                         |
+| ---------------------- | ------------------------------------ |
+| `npm run dev`          | Start the development server         |
+| `npm run build`        | Build for production                 |
+| `npm start`            | Serve the production build           |
+| `npm test`             | Run the tests                        |
+| `npm run lint`         | Lint, with no warnings allowed       |
+| `npm run typecheck`    | Check types                          |
+| `npm run format`       | Format the files with Prettier       |
+| `npm run format:check` | Check the formatting without writing |
+
+## Structure
+
+```
+src/
+  app/            routing only: a page renders one feature module
+  layouts/        menu and period control shared by the pages
+  components/     presentational pieces used by several features
+  design-system/  design tokens and UI components
+  features/       auth, overview, insights, transactions
+  server/         GraphQL, spending logic, transaction source, auth
+  utils/          money, dates and client setup
+e2e/              end-to-end tests
+```
