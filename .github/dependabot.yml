@@ -1,0 +1,29 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+    groups:
+      # Vitest packages must share a version, majors included, or npm ci fails.
+      # Listed first: a dependency joins the first group that matches it.
+      vitest:
+        patterns: ["vitest", "@vitest/*"]
+      npm-minor-patch:
+        update-types: [minor, patch]
+    ignore:
+      # The app runs on Node 24, so its types stay on 24 too.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+    groups:
+      actions-minor-patch:
+        update-types: [minor, patch]
