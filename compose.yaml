@@ -1,0 +1,6 @@
+services:
+  app:
+    build: .
+    image: spending-insights
+    ports:
+      - "3000:3000"

@@ -34,3 +34,26 @@ jobs:
           cache: npm
       - run: npm ci
       - run: ${{ matrix.run }}
+
+  docker:
+    name: docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the image
+        run: docker build -t spending-insights .
+      - name: Start the container and wait for it to be healthy
+        run: |
+          docker run -d --name app -p 3000:3000 spending-insights
+          for _ in $(seq 1 30); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' app)
+            [ "$status" = "healthy" ] && exit 0
+            sleep 2
+          done
+          echo "Container did not become healthy (last status: $status)"
+          docker logs app
+          exit 1
+      - name: Check the health endpoint and the user
+        run: |
+          curl --fail http://localhost:3000/api/health
+          test "$(docker exec app id -u)" != "0"
