@@ -1,0 +1,96 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Releases run one at a time. A second merge waits instead of cancelling the first.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+  VERCEL_CLI_VERSION: 69.5.1
+  SEMANTIC_RELEASE_VERSION: 25.0.9
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: deploy
+    needs: checks
+    runs-on: ubuntu-latest
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Pull the production settings
+        run: npx --yes vercel@"$VERCEL_CLI_VERSION" pull --yes --environment=production --token "$VERCEL_TOKEN"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      - name: Build
+        run: npx --yes vercel@"$VERCEL_CLI_VERSION" build --prod --token "$VERCEL_TOKEN"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      # --skip-domain makes a production build that is not live yet, so the build we test is the one we promote.
+      - name: Deploy to a private URL
+        id: deploy
+        run: |
+          url=$(npx --yes vercel@"$VERCEL_CLI_VERSION" deploy --prebuilt --prod --skip-domain --token "$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      - name: Check the private URL is healthy
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-all-errors \
+            -H "x-vercel-protection-bypass: $VERCEL_AUTOMATION_BYPASS_SECRET" \
+            "$DEPLOY_URL/api/health"
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+
+  promote:
+    name: promote
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Make the tested build live
+        run: npx --yes vercel@"$VERCEL_CLI_VERSION" promote "$DEPLOY_URL" --yes --token "$VERCEL_TOKEN"
+        env:
+          DEPLOY_URL: ${{ needs.deploy.outputs.url }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      - name: Check the live site responds
+        run: curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-all-errors "$LIVE_URL/api/health"
+        env:
+          LIVE_URL: ${{ vars.LIVE_URL }}
+
+  # Tags only after the site is live, so a failed deploy never produces a version.
+  version:
+    name: version
+    needs: promote
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # semantic-release reads the tags and every commit since the last one.
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      # Run through npx instead of installing it: its bundled npm carries high audit findings we don't use.
+      - name: Tag and publish release notes
+        run: npx --yes semantic-release@"$SEMANTIC_RELEASE_VERSION"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
