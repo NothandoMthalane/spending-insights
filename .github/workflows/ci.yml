@@ -3,6 +3,8 @@ name: CI
 on:
   pull_request:
     branches: [main]
+  # Lets the release workflow run the same checks on the merged code.
+  workflow_call:
 
 permissions:
   contents: read

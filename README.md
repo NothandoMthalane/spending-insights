@@ -64,6 +64,20 @@ src/
 e2e/              end-to-end tests
 ```
 
+## Releases
+
+The live app is at https://spending-insights-eosin.vercel.app/.
+
+Every merge to `main` runs the checks, deploys to Vercel, and makes the new deployment live only after its `/api/health` check passes. A passing merge then gets a version tag and release notes:
+
+- `feat:` raises the minor version.
+- `fix:` raises the patch version.
+- Other types (`docs`, `ci`, `chore`, `test`, `style`, `refactor`, `perf`, `revert`) deploy without a new version.
+
+Versions start at `v0.1.0`. See `docs/adr/0004-release-pipeline.md` for the reasoning.
+
+To roll back, promote the previous deployment in the Vercel dashboard, then revert the PR on `main`.
+
 ## Copyright
 
 Copyright (c) 2026 Nothando Mthalane. All rights reserved. Shared solely for technical evaluation.
