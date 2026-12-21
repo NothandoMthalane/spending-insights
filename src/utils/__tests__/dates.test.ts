@@ -13,6 +13,7 @@ import {
   formatDateRange,
   formatDateTime,
   formatMonth,
+  formatShortMonth,
   startOfMonth,
   toJohannesburgDate,
 } from "../dates";
@@ -57,6 +58,13 @@ describe("formatMonth", () => {
   it("names the month", () => {
     expect(formatMonth("2026-12")).toBe("December 2026");
     expect(formatMonth("2026-09")).toBe("September 2026");
+  });
+});
+
+describe("formatShortMonth", () => {
+  it("gives the three-letter month name", () => {
+    expect(formatShortMonth("2026-12")).toBe("Dec");
+    expect(formatShortMonth("2026-09")).toBe("Sep");
   });
 });
 

@@ -1,7 +1,17 @@
 import { render, screen } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 
 import OverviewPage from "../(app)/overview/page";
+
+vi.mock("@/layouts/app-layout/period-control", () => ({
+  PeriodControl: () => <section aria-label="Period" />,
+}));
+
+it("shows the period control", () => {
+  render(<OverviewPage />);
+
+  expect(screen.getByRole("region", { name: "Period" })).toBeTruthy();
+});
 
 it("tells the guest there are no transactions yet", () => {
   render(<OverviewPage />);

@@ -72,6 +72,10 @@ export function formatMonth(yearMonth: string): string {
   return `${monthName(Number(month))} ${year}`;
 }
 
+export function formatShortMonth(yearMonth: string): string {
+  return monthName(Number(yearMonth.slice(5, 7))).slice(0, 3);
+}
+
 export function startOfMonth(date: string): string {
   return `${date.slice(0, 7)}-01`;
 }

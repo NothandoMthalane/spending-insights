@@ -1,0 +1,23 @@
+query PeriodControl($period: PeriodInput) {
+  period(period: $period) {
+    month
+    range {
+      from
+      to
+    }
+    comparisonRange {
+      from
+      to
+    }
+  }
+  me {
+    id
+    account {
+      id
+      availableRange {
+        from
+        to
+      }
+    }
+  }
+}

@@ -1,13 +1,39 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { MenuLinks } from "./components/menu-links";
 import { SignOutButton } from "./components/sign-out-button";
+import { buildPeriodSearch, parsePeriodParams } from "@/utils/period-params";
 
 const MAIN_ID = "main-content";
 const BRAND = "Spending Insights";
 const SIDEBAR_CONTROL_CLASS = "w-full justify-start gap-3 text-muted";
+
+type MenuProps = React.ComponentProps<typeof MenuLinks>;
+
+// The period follows the person between pages; page filters (search, sort)
+// belong to one page, so they stay behind.
+function PeriodMenuLinks(props: MenuProps) {
+  const period = parsePeriodParams(useSearchParams());
+  return (
+    <MenuLinks
+      {...props}
+      search={buildPeriodSearch(new URLSearchParams(), period)}
+    />
+  );
+}
+
+// Reading search params needs a Suspense boundary; until then the links go to
+// the default period.
+function Menu(props: MenuProps) {
+  return (
+    <Suspense fallback={<MenuLinks {...props} />}>
+      <PeriodMenuLinks {...props} />
+    </Suspense>
+  );
+}
 
 // Phones get a top bar (theme, sign out) and a bottom menu; desktop gets one
 // sidebar. Both are in the markup and CSS shows one, so no layout shift on load.
@@ -34,7 +60,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <div className="hidden w-58 flex-none flex-col gap-1 border-r border-line bg-card px-3 py-6 desktop:sticky desktop:top-0 desktop:flex desktop:h-dvh">
         <span className="px-3 pb-5 font-semibold">{BRAND}</span>
         <nav aria-label="Main" className="flex flex-col gap-1">
-          <MenuLinks currentPath={currentPath} placement="sidebar" />
+          <Menu currentPath={currentPath} placement="sidebar" />
         </nav>
         <div className="mt-auto flex flex-col gap-1">
           <ThemeToggle showLabel className={SIDEBAR_CONTROL_CLASS} />
@@ -53,7 +79,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         aria-label="Main"
         className="sticky bottom-0 grid grid-cols-3 border-t border-line bg-card p-1.5 pb-[calc(--spacing(1.5)+env(safe-area-inset-bottom))] desktop:hidden"
       >
-        <MenuLinks currentPath={currentPath} placement="bottom" />
+        <Menu currentPath={currentPath} placement="bottom" />
       </nav>
     </div>
   );
