@@ -45,10 +45,24 @@ docker run -p 3000:3000 spending-insights
 | `npm run build`        | Build for production                 |
 | `npm start`            | Serve the production build           |
 | `npm test`             | Run the tests                        |
+| `npm run test:e2e`     | Run the E2E and accessibility tests  |
 | `npm run lint`         | Lint, with no warnings allowed       |
 | `npm run typecheck`    | Check types                          |
 | `npm run format`       | Format the files with Prettier       |
 | `npm run format:check` | Check the formatting without writing |
+
+## End-to-end tests
+
+The Playwright tests in `e2e/` run in Chromium and WebKit, at phone (360px) and desktop sizes, and check each page with axe in light and dark. They run against the Docker image, as CI does:
+
+```sh
+npx playwright install chromium webkit   # once
+docker compose up --build -d
+npm run test:e2e
+docker compose down
+```
+
+To test another running copy, set `E2E_BASE_URL`, e.g. `E2E_BASE_URL=http://localhost:3001 npm run test:e2e`.
 
 ## Structure
 
