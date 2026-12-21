@@ -3,25 +3,45 @@ import { describe, expect, it } from "vitest";
 import type { Transaction } from "../../types";
 import { createMockSource } from "../mock-source";
 
+const SAMPLE = "cus_7Kq2mX9pLt";
+const NEW_CUSTOMER = "cus_Vb4nR8wEyc";
+const OVERDRAWN = "cus_Wy5cN7rBhe";
+
 const NOW = new Date("2026-12-21T12:00:00+02:00");
 const NOVEMBER = { from: "2026-11-01", to: "2026-11-30" };
 const WHOLE_HISTORY = { from: "2024-12-01", to: "2026-12-21" };
 
 const source = createMockSource(() => NOW);
 
+describe("getCustomer", () => {
+  it("returns the customer's name and description", async () => {
+    await expect(source.getCustomer(SAMPLE)).resolves.toEqual({
+      id: SAMPLE,
+      displayName: "Thandi Mokoena",
+      description: "sample customer",
+    });
+  });
+
+  it("rejects an unknown customer", async () => {
+    await expect(source.getCustomer("nobody")).rejects.toMatchObject({
+      code: "UNKNOWN_CUSTOMER",
+    });
+  });
+});
+
 describe("getAccount", () => {
   it("returns the stored current balance, with pending payments in the available balance", async () => {
-    // On 17 Dec the sample customer has R491.62 of card purchases pending.
+    // On 17 Dec the sample customer has R4,636.01 of card purchases pending.
     const account = await createMockSource(
       () => new Date("2026-12-17T16:09:00+02:00"),
-    ).getAccount("sample");
+    ).getAccount(SAMPLE);
 
     expect(account).toEqual({
-      id: "acc_sample",
+      id: "acc_7Kq2mX9pLt",
       name: "Main Account",
       currency: "ZAR",
       currentBalanceCents: 1_872_050,
-      availableBalanceCents: 1_822_888,
+      availableBalanceCents: 1_408_449,
       availableRange: { from: "2024-12-01", to: "2026-12-17" },
     });
   });
@@ -35,7 +55,7 @@ describe("getAccount", () => {
     "keeps the overdrawn customer between -R15 000 and -R1 000 on %s",
     async (now) => {
       const account = await createMockSource(() => new Date(now)).getAccount(
-        "overdrawn",
+        OVERDRAWN,
       );
       expect(account.availableBalanceCents).toBeLessThan(-100_000);
       expect(account.availableBalanceCents).toBeGreaterThan(-1_500_000);
@@ -43,7 +63,7 @@ describe("getAccount", () => {
   );
 
   it("gives the new customer only this month to look at", async () => {
-    const account = await source.getAccount("new-customer");
+    const account = await source.getAccount(NEW_CUSTOMER);
     expect(account.availableRange).toEqual({
       from: "2026-12-01",
       to: "2026-12-21",
@@ -65,7 +85,7 @@ describe("getAccount", () => {
 
 describe("listTransactions", () => {
   it("returns only the range, both ends included, newest first", async () => {
-    const { items } = await source.listTransactions("sample", {
+    const { items } = await source.listTransactions(SAMPLE, {
       range: NOVEMBER,
       first: 100,
     });
@@ -76,7 +96,7 @@ describe("listTransactions", () => {
   });
 
   it("pages through the range with no gaps or repeats", async () => {
-    const all = await source.listTransactions("sample", {
+    const all = await source.listTransactions(SAMPLE, {
       range: NOVEMBER,
       first: 100,
     });
@@ -86,7 +106,7 @@ describe("listTransactions", () => {
     let after: string | undefined;
     let hasNextPage = true;
     while (hasNextPage) {
-      const page = await source.listTransactions("sample", {
+      const page = await source.listTransactions(SAMPLE, {
         range: NOVEMBER,
         first: 7,
         after,
@@ -100,7 +120,7 @@ describe("listTransactions", () => {
   });
 
   it("returns at most 100 transactions a page", async () => {
-    const page = await source.listTransactions("sample", {
+    const page = await source.listTransactions(SAMPLE, {
       range: WHOLE_HISTORY,
       first: 500,
     });
@@ -110,13 +130,13 @@ describe("listTransactions", () => {
 
   it("returns an empty page when nothing matches", async () => {
     expect(
-      await source.listTransactions("sample", {
+      await source.listTransactions(SAMPLE, {
         range: { from: "2020-01-01", to: "2020-01-31" },
         first: 10,
       }),
     ).toEqual({ items: [], endCursor: null, hasNextPage: false });
     expect(
-      await source.listTransactions("new-customer", {
+      await source.listTransactions(NEW_CUSTOMER, {
         range: WHOLE_HISTORY,
         first: 10,
       }),
@@ -125,7 +145,7 @@ describe("listTransactions", () => {
 
   it("rejects a cursor that isn't in the range", async () => {
     await expect(
-      source.listTransactions("sample", {
+      source.listTransactions(SAMPLE, {
         range: NOVEMBER,
         first: 10,
         after: "not-a-transaction",
@@ -135,7 +155,7 @@ describe("listTransactions", () => {
 
   it("rejects an empty cursor instead of starting again", async () => {
     await expect(
-      source.listTransactions("sample", {
+      source.listTransactions(SAMPLE, {
         range: NOVEMBER,
         first: 10,
         after: "",
@@ -146,14 +166,12 @@ describe("listTransactions", () => {
 
 describe("getTransaction", () => {
   it("finds a transaction by id, or returns null", async () => {
-    const { items } = await source.listTransactions("sample", {
+    const { items } = await source.listTransactions(SAMPLE, {
       range: NOVEMBER,
       first: 1,
     });
-    expect(await source.getTransaction("sample", items[0].id)).toEqual(
-      items[0],
-    );
-    expect(await source.getTransaction("sample", "missing")).toBeNull();
+    expect(await source.getTransaction(SAMPLE, items[0].id)).toEqual(items[0]);
+    expect(await source.getTransaction(SAMPLE, "missing")).toBeNull();
   });
 });
 

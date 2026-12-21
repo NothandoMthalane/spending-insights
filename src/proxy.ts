@@ -13,5 +13,9 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!sign-in|api/auth|api/health|_next|favicon.ico).*)"],
+  // The GraphQL endpoint answers UNAUTHENTICATED itself rather than redirecting,
+  // so the client gets an error it can act on instead of a sign-in page.
+  matcher: [
+    "/((?!sign-in|api/auth|api/health|api/graphql|_next|favicon.ico).*)",
+  ],
 };

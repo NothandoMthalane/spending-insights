@@ -4,6 +4,9 @@ import { expect, it, vi } from "vitest";
 import { verifySession } from "@/server/auth/session";
 import { POST } from "../route";
 
+const SAMPLE = "cus_7Kq2mX9pLt";
+const OVERDRAWN = "cus_Wy5cN7rBhe";
+
 vi.stubEnv("SESSION_SECRET", "test-secret-test-secret-test-secret");
 
 function post(fields: Record<string, string>, url = "http://localhost:3000") {
@@ -17,7 +20,7 @@ const tokenOf = (response: Response) =>
 
 it("signs in the chosen customer and redirects to returnTo", async () => {
   const response = await post({
-    customerId: "overdrawn",
+    customerId: OVERDRAWN,
     returnTo: "/insights?month=2026-11",
   });
 
@@ -25,11 +28,11 @@ it("signs in the chosen customer and redirects to returnTo", async () => {
   expect(response.headers.get("location")).toBe(
     "http://localhost:3000/insights?month=2026-11",
   );
-  expect(await verifySession(tokenOf(response))).toBe("overdrawn");
+  expect(await verifySession(tokenOf(response))).toBe(OVERDRAWN);
 });
 
 it("sets an httpOnly Lax cookie that lasts 8 hours, not Secure on http", async () => {
-  const cookie = cookieOf(await post({ customerId: "sample" }));
+  const cookie = cookieOf(await post({ customerId: SAMPLE }));
 
   expect(cookie).toMatch(/HttpOnly/i);
   expect(cookie).toMatch(/SameSite=lax/i);
@@ -39,7 +42,7 @@ it("sets an httpOnly Lax cookie that lasts 8 hours, not Secure on http", async (
 
 it("sets Secure over https", async () => {
   const cookie = cookieOf(
-    await post({ customerId: "sample" }, "https://demo.example"),
+    await post({ customerId: SAMPLE }, "https://demo.example"),
   );
 
   expect(cookie).toMatch(/Secure/i);
@@ -47,7 +50,7 @@ it("sets Secure over https", async () => {
 
 it("ignores an off-site returnTo", async () => {
   const response = await post({
-    customerId: "sample",
+    customerId: SAMPLE,
     returnTo: "https://evil.example",
   });
 

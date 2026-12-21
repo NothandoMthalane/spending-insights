@@ -9,9 +9,13 @@ export type * from "./types";
 export const DEMO_CUSTOMERS = MOCK_CUSTOMERS.map((customer) => ({
   id: customer.id,
   name: customer.name,
-  scenario: customer.scenario,
-  displayName: `${customer.name} - ${customer.scenario}`,
+  description: customer.description,
+  displayName: `${customer.name} - ${customer.description}`,
 }));
+
+// The demo customers from mock/data/customers.json that play a scenario.
+const SLOW_CONNECTION_ID = "cus_3HdT6jZuQa";
+const SERVICE_PROBLEM_ID = "cus_Pm9sL2fGkx";
 
 const SLOW_DELAY_MS = 2_000;
 
@@ -34,9 +38,9 @@ export function createTransactionSource(
   // The service-problem customer can't read anything older than the default
   // period, and a retry fails the same way.
   async function playScenario(customerId: string, range?: DateRange) {
-    if (customerId === "slow-connection") await wait(SLOW_DELAY_MS);
+    if (customerId === SLOW_CONNECTION_ID) await wait(SLOW_DELAY_MS);
     if (
-      customerId === "service-problem" &&
+      customerId === SERVICE_PROBLEM_ID &&
       range &&
       range.from < defaultPeriodStart(toJohannesburgDate(now()))
     ) {
@@ -45,6 +49,10 @@ export function createTransactionSource(
   }
 
   return {
+    async getCustomer(id) {
+      await playScenario(id);
+      return mock.getCustomer(id);
+    },
     async getAccount(id) {
       await playScenario(id);
       return mock.getAccount(id);

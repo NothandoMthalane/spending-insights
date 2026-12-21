@@ -25,6 +25,12 @@ export type Transaction = {
   direction: TransactionDirection;
 };
 
+export type Customer = {
+  id: string;
+  displayName: string;
+  description: string;
+};
+
 export type Account = {
   id: string;
   name: string;
@@ -52,6 +58,7 @@ export type TransactionPage = {
 // The bank's API as the app sees it: newest first, one page at a time.
 // Sorting, search and filters belong to the spending service, not here.
 export interface TransactionSource {
+  getCustomer(customerId: string): Promise<Customer>;
   getAccount(customerId: string): Promise<Account>;
   listTransactions(
     customerId: string,

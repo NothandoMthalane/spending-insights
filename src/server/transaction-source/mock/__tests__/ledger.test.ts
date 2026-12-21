@@ -4,6 +4,10 @@ import { addDays, toJohannesburgDate } from "@/utils/dates";
 import type { Transaction } from "../../types";
 import { buildLedger, historyStart } from "../ledger";
 
+const SAMPLE = "cus_7Kq2mX9pLt";
+const SLOW_CONNECTION = "cus_3HdT6jZuQa";
+const OVERDRAWN = "cus_Wy5cN7rBhe";
+
 const NOW = new Date("2026-12-21T12:00:00+02:00");
 // Late enough that every month from March 2025 to February 2027 is complete.
 const LATER = new Date("2027-03-05T15:00:00+02:00");
@@ -21,7 +25,7 @@ describe("historyStart", () => {
 
 describe("transaction status", () => {
   // The sample customer has card purchases on 17 and 18 Dec still pending.
-  const ledger = buildLedger("sample", new Date("2026-12-18T18:00:00+02:00"));
+  const ledger = buildLedger(SAMPLE, new Date("2026-12-18T18:00:00+02:00"));
   const yesterday = "2026-12-17";
 
   it("keeps card purchases from today and yesterday pending", () => {
@@ -63,7 +67,7 @@ describe("transaction status", () => {
   });
 
   it("never posts a declined payment", () => {
-    const declined = buildLedger("overdrawn", NOW).filter(
+    const declined = buildLedger(OVERDRAWN, NOW).filter(
       (tx) => tx.status === "DECLINED",
     );
     expect(declined.length).toBeGreaterThan(0);
@@ -78,15 +82,15 @@ describe("each month", () => {
   it("varies between months and between customers", () => {
     const amounts = (ledger: Transaction[], month: string) =>
       inMonth(ledger, month).map((tx) => tx.amountCents);
-    const sample = buildLedger("sample", LATER);
+    const sample = buildLedger(SAMPLE, LATER);
     expect(amounts(sample, "2026-11")).not.toEqual(amounts(sample, "2026-10"));
     expect(amounts(sample, "2026-11")).not.toEqual(
-      amounts(buildLedger("slow-connection", LATER), "2026-11"),
+      amounts(buildLedger(SLOW_CONNECTION, LATER), "2026-11"),
     );
   });
 
   it("pays a salary of R65 000 on the 1st", () => {
-    const salary = inMonth(buildLedger("sample", LATER), "2026-11").filter(
+    const salary = inMonth(buildLedger(SAMPLE, LATER), "2026-11").filter(
       (tx) => tx.type === "SALARY",
     );
     expect(salary).toHaveLength(1);
@@ -113,7 +117,7 @@ describe("each month", () => {
       ["Claude Pro", "14", "09:00"],
       ["Prepaid electricity", "15", "18:20"],
     ];
-    const ledger = buildLedger("sample", LATER);
+    const ledger = buildLedger(SAMPLE, LATER);
     const months = Array.from({ length: 24 }, (_, index) =>
       new Date(Date.UTC(2025, 2 + index, 1)).toISOString().slice(0, 7),
     );
@@ -137,7 +141,7 @@ describe("each month", () => {
   });
 
   it("describes a card purchase with its merchant and place", () => {
-    const purchase = buildLedger("sample", LATER).find(
+    const purchase = buildLedger(SAMPLE, LATER).find(
       (tx) => tx.merchant === "Fresh Basket",
     );
     expect(purchase?.longDescription).toBe(
@@ -146,19 +150,19 @@ describe("each month", () => {
   });
 
   it("gives every transaction a unique id and whole cents", () => {
-    const ledger = buildLedger("sample", LATER);
+    const ledger = buildLedger(SAMPLE, LATER);
     expect(new Set(ledger.map((tx) => tx.id)).size).toBe(ledger.length);
     expect(ledger.every((tx) => Number.isInteger(tx.amountCents))).toBe(true);
   });
 
   it("keeps February inside its 28 days", () => {
-    const february = inMonth(buildLedger("sample", LATER), "2026-02");
+    const february = inMonth(buildLedger(SAMPLE, LATER), "2026-02");
     expect(february.length).toBeGreaterThan(0);
     expect(february.every((tx) => dateOf(tx) <= "2026-02-28")).toBe(true);
   });
 
   it("has 30 to 50 payments every full month", () => {
-    const ledger = buildLedger("sample", LATER);
+    const ledger = buildLedger(SAMPLE, LATER);
     for (let index = 0; index < 24; index++) {
       const month = new Date(Date.UTC(2025, 2 + index, 1))
         .toISOString()
@@ -174,7 +178,7 @@ describe("each month", () => {
 
 describe("buildLedger", () => {
   it("covers 24 full months plus this month, up to now", () => {
-    const ledger = buildLedger("sample", NOW);
+    const ledger = buildLedger(SAMPLE, NOW);
     const dates = ledger.map((tx) => tx.occurredAt.slice(0, 10));
     expect(dates.some((date) => date.startsWith("2024-12"))).toBe(true);
     expect(dates.every((date) => date >= "2024-12-01")).toBe(true);
@@ -183,7 +187,7 @@ describe("buildLedger", () => {
 
   it("has nothing in the future in South African time", () => {
     const now = new Date("2026-12-14T08:30:00+02:00");
-    const ledger = buildLedger("sample", now);
+    const ledger = buildLedger(SAMPLE, now);
     expect(ledger.every((tx) => new Date(tx.occurredAt) <= now)).toBe(true);
     expect(
       ledger.some(
@@ -194,7 +198,7 @@ describe("buildLedger", () => {
   });
 
   it("lists the newest first", () => {
-    const ledger = buildLedger("sample", NOW);
+    const ledger = buildLedger(SAMPLE, NOW);
     for (let i = 1; i < ledger.length; i++) {
       const [newer, older] = [ledger[i - 1], ledger[i]];
       expect(newer.occurredAt >= older.occurredAt).toBe(true);
@@ -206,7 +210,7 @@ describe("buildLedger", () => {
 
   it("keeps past months the same as time passes", () => {
     const november = (now: Date) =>
-      buildLedger("sample", now).filter((tx) =>
+      buildLedger(SAMPLE, now).filter((tx) =>
         tx.occurredAt.startsWith("2026-11"),
       );
     expect(november(NOW)).toEqual(
@@ -216,14 +220,14 @@ describe("buildLedger", () => {
 
   it("gives the sample customer no declined payments", () => {
     expect(
-      buildLedger("sample", NOW).some((tx) => tx.status === "DECLINED"),
+      buildLedger(SAMPLE, NOW).some((tx) => tx.status === "DECLINED"),
     ).toBe(false);
   });
 
   it.each([NOW, new Date("2027-03-05T15:00:00+02:00")])(
     "tells the overdrawn story relative to %s",
     (now) => {
-      const ledger = buildLedger("overdrawn", now);
+      const ledger = buildLedger(OVERDRAWN, now);
       const threeMonthsAgo = addDays(toJohannesburgDate(now), -90);
       const declined = ledger.filter((tx) => tx.status === "DECLINED");
       expect(declined.length).toBeGreaterThanOrEqual(3);
