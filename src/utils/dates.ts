@@ -89,3 +89,44 @@ export function addDays(date: string, days: number): string {
   );
   return shifted.toISOString().slice(0, 10);
 }
+
+const YEAR_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+// Rejects dates that roll over, such as 2026-02-30, as well as bad formats.
+export function isCalendarDate(value: unknown): value is string {
+  if (typeof value !== "string" || !CALENDAR_DATE.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  // An impossible month gives an invalid Date, whose toISOString throws.
+  if (Number.isNaN(parsed.getTime())) return false;
+  return parsed.toISOString().slice(0, 10) === value;
+}
+
+export function isYearMonth(value: unknown): value is string {
+  return typeof value === "string" && YEAR_MONTH.test(value);
+}
+
+// yearMonth is YYYY-MM.
+export function addMonths(yearMonth: string, months: number): string {
+  const index =
+    Number(yearMonth.slice(0, 4)) * 12 +
+    Number(yearMonth.slice(5, 7)) -
+    1 +
+    months;
+  return `${Math.floor(index / 12)}-${pad((index % 12) + 1)}`;
+}
+
+export function lastDayOfMonth(yearMonth: string): string {
+  return addDays(`${addMonths(yearMonth, 1)}-01`, -1);
+}
+
+// Both ends included.
+export function countDays(from: string, to: string): number {
+  const span =
+    new Date(`${to}T00:00:00Z`).getTime() -
+    new Date(`${from}T00:00:00Z`).getTime();
+  return span / DAY_MS + 1;
+}
+
+// Calendar dates in YYYY-MM-DD order compare correctly as strings.
+export const earlier = (a: string, b: string) => (a < b ? a : b);
+export const later = (a: string, b: string) => (a > b ? a : b);
