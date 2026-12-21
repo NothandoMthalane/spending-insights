@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createSession } from "@/server/auth/session";
 import {
   createTransactionSource,
+  type Transaction,
   type TransactionSource,
 } from "@/server/transaction-source";
 import { createGraphQLServer } from "../server";
@@ -35,9 +36,13 @@ function setup({ source, devTools, maxDepth }: Setup = {}) {
 
   async function query(
     document: string,
-    options: { variables?: object; cookie?: string | null } = {},
+    options: {
+      variables?: object;
+      cookie?: string | null;
+      customerId?: string;
+    } = {},
   ) {
-    const token = await createSession(SAMPLE, NOW);
+    const token = await createSession(options.customerId ?? SAMPLE, NOW);
     const cookie =
       options.cookie === undefined
         ? `theme=dark; session=${token}`
@@ -261,5 +266,198 @@ describe("HTTP", () => {
 
     expect(off.body.errors?.[0].message).toMatch(/introspection/i);
     expect(on.body.data.__schema.queryType.name).toBe("Query");
+  });
+});
+
+describe("spending", () => {
+  const SERVICE_PROBLEM = "cus_Pm9sL2fGkx";
+
+  const SUMMARY_QUERY = `query ($period: PeriodInput) {
+    spendingSummary(period: $period) {
+      totalSpent { amountCents currency }
+      totalIncome { amountCents }
+      averageDailySpend { amountCents }
+      paymentCount
+      previousTotal { amountCents }
+      change { amountCents }
+      changePercent
+    }
+  }`;
+
+  const TREND_QUERY = `query ($period: PeriodInput) {
+    spendingTrend(period: $period) {
+      granularity
+      points { from to spent { amountCents currency } }
+    }
+  }`;
+
+  // The real account, with a fixed list of transactions on the default
+  // period (1 to 17 December) and its comparison (1 to 17 November).
+  function fixedSource(): TransactionSource {
+    const base = createTransactionSource({
+      now: () => NOW,
+      wait: async () => {},
+    });
+    const tx = (
+      date: string,
+      amountCents: number,
+      extra: Partial<Transaction> = {},
+    ): Transaction => ({
+      id: `tx_${date}_${amountCents}`,
+      type: "CARD_PURCHASE",
+      occurredAt: `${date}T12:00:00+02:00`,
+      status: "COMPLETED",
+      postedOn: date,
+      merchant: "Shop",
+      description: "Purchase",
+      longDescription: "Purchase",
+      categoryId: "groceries",
+      amountCents,
+      direction: "DEBIT",
+      ...extra,
+    });
+    const transactions = [
+      tx("2026-12-10", 1_000_000, { direction: "CREDIT", type: "SALARY" }),
+      tx("2026-12-06", 50_000, { status: "DECLINED" }),
+      tx("2026-12-05", 2_500, { status: "PENDING", postedOn: null }),
+      tx("2026-12-02", 10_000),
+      tx("2026-11-03", 10_000),
+    ];
+    return {
+      ...base,
+      listTransactions: async (_customerId, { range }) => ({
+        items: transactions.filter((item) => {
+          const date = item.occurredAt.slice(0, 10);
+          return date >= range.from && date <= range.to;
+        }),
+        endCursor: null,
+        hasNextPage: false,
+      }),
+    };
+  }
+
+  it.each([SUMMARY_QUERY, TREND_QUERY])(
+    "requires a session",
+    async (document) => {
+      const { body } = await setup().query(document, { cookie: null });
+
+      expect(codesOf(body)).toEqual(["UNAUTHENTICATED"]);
+    },
+  );
+
+  it("summarises the default period in cents", async () => {
+    const { body } = await setup({ source: fixedSource() }).query(
+      SUMMARY_QUERY,
+    );
+
+    expect(body.errors).toBeUndefined();
+    expect(body.data.spendingSummary).toEqual({
+      totalSpent: { amountCents: 12_500, currency: "ZAR" },
+      totalIncome: { amountCents: 1_000_000 },
+      // 12 500 / 17 days = 735.29, rounded to the nearest cent.
+      averageDailySpend: { amountCents: 735 },
+      paymentCount: 2,
+      previousTotal: { amountCents: 10_000 },
+      change: { amountCents: 2_500 },
+      changePercent: 25,
+    });
+  });
+
+  it("returns a daily trend for the default period", async () => {
+    const { body } = await setup({ source: fixedSource() }).query(TREND_QUERY);
+
+    const { granularity, points } = body.data.spendingTrend;
+    expect(granularity).toBe("DAY");
+    expect(points).toHaveLength(17);
+    expect(points[0]).toEqual({
+      from: "2026-12-01",
+      to: "2026-12-01",
+      spent: { amountCents: 0, currency: "ZAR" },
+    });
+    expect(points[1].spent.amountCents).toBe(10_000);
+    expect(points[4].spent.amountCents).toBe(2_500);
+    expect(points[5].spent.amountCents).toBe(0);
+  });
+
+  it("returns no comparison when there is no earlier data", async () => {
+    const { body } = await setup().query(SUMMARY_QUERY, {
+      variables: { period: { month: "2024-12" } },
+    });
+
+    expect(body.errors).toBeUndefined();
+    expect(body.data.spendingSummary).toMatchObject({
+      previousTotal: null,
+      change: null,
+      changePercent: null,
+    });
+  });
+
+  it.each([SUMMARY_QUERY, TREND_QUERY])(
+    "returns BAD_USER_INPUT for a period with no data",
+    async (document) => {
+      const { body } = await setup().query(document, {
+        variables: {
+          period: { custom: { from: "2020-01-01", to: "2020-01-31" } },
+        },
+      });
+
+      expect(codesOf(body)).toEqual(["BAD_USER_INPUT"]);
+    },
+  );
+
+  it("reads the comparison only when it is asked for", async () => {
+    const { body } = await setup().query(
+      `{
+        spendingSummary { totalSpent { amountCents } paymentCount }
+        spendingTrend { points { spent { amountCents } } }
+      }`,
+      { customerId: SERVICE_PROBLEM },
+    );
+
+    expect(body.errors).toBeUndefined();
+    expect(body.data.spendingSummary.paymentCount).toBeGreaterThan(0);
+  });
+
+  it("fails only the comparison when the earlier data can't be read", async () => {
+    const { body } = await setup().query(SUMMARY_QUERY, {
+      customerId: SERVICE_PROBLEM,
+    });
+
+    expect(body.data.spendingSummary).toMatchObject({
+      previousTotal: null,
+      change: null,
+      changePercent: null,
+    });
+    expect(body.data.spendingSummary.totalSpent.amountCents).toBeGreaterThan(0);
+    expect(body.errors.map((error: { path: string[] }) => error.path)).toEqual([
+      ["spendingSummary", "previousTotal"],
+      ["spendingSummary", "change"],
+      ["spendingSummary", "changePercent"],
+    ]);
+    expect(new Set(codesOf(body))).toEqual(new Set(["INTERNAL"]));
+  });
+
+  it.each([
+    ["the default period", null],
+    ["a past month", { month: "2026-02" }],
+    ["the last 3 months", { range: "LAST_3_MONTHS" }],
+    ["the last 12 months", { range: "LAST_12_MONTHS" }],
+    ["a custom range", { custom: { from: "2025-03-13", to: "2025-05-02" } }],
+  ])("adds trend points up to the total for %s", async (_label, period) => {
+    const { body } = await setup().query(
+      `query ($period: PeriodInput) {
+        spendingSummary(period: $period) { totalSpent { amountCents } }
+        spendingTrend(period: $period) { points { spent { amountCents } } }
+      }`,
+      { variables: { period } },
+    );
+
+    const trendTotal = body.data.spendingTrend.points.reduce(
+      (sum: number, point: { spent: { amountCents: number } }) =>
+        sum + point.spent.amountCents,
+      0,
+    );
+    expect(body.data.spendingSummary.totalSpent.amountCents).toBeGreaterThan(0);
+    expect(trendTotal).toBe(body.data.spendingSummary.totalSpent.amountCents);
   });
 });

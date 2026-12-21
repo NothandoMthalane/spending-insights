@@ -22,6 +22,7 @@ Every page shows spending for a period and compares it with an earlier one. The 
 - **The default** is the current month from the 8th. Up to the 7th it is last month, because a new month has too little to show.
 - A range partly outside the data is trimmed to it, and a trimmed month is compared on the same days. A range entirely outside the data returns `BAD_USER_INPUT`. A comparison that starts before the data returns no comparison, and the page says there is no earlier data.
 - The server works out "today" once per request, so every field in a response uses the same date.
+- **Trend buckets** follow the period's length: daily up to 31 days, weekly (Monday to Sunday) up to 92 days, and calendar months beyond that. The first and last buckets are cut to the period's edges, empty buckets show zero, and the points add up to the period's total.
 
 ## Consequences
 
