@@ -1,1 +1,28 @@
 @import "tailwindcss";
+@import "../design-system/tokens/palette.css";
+@import "../design-system/tokens/semantic.css";
+@import "../design-system/tokens/theme.css";
+
+@layer base {
+  body {
+    @apply bg-page text-text font-sans text-body;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  h1 {
+    @apply text-h1;
+  }
+
+  h2 {
+    @apply text-h2;
+  }
+
+  h3 {
+    @apply text-h3;
+  }
+}

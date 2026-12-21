@@ -1,0 +1,54 @@
+/* Roles. Components use these names, never the palette. */
+:root {
+  --page: var(--palette-gray-100);
+  --card: var(--palette-white);
+  --text: var(--palette-gray-900);
+  --muted: var(--palette-gray-600);
+  --field: var(--palette-gray-500);
+  --primary: var(--palette-blue-700);
+  --on-primary: var(--palette-white);
+  --bar: var(--palette-blue-500);
+  --up: var(--palette-red-700);
+  --down: var(--palette-green-800);
+  --line: color-mix(in srgb, var(--field) 25%, transparent);
+  --tint: color-mix(in srgb, var(--primary) 12%, var(--card));
+
+  --amount-size: 32px;
+  --amount-leading: 1.2;
+  --h1-size: 24px;
+  --h1-leading: 1.25;
+  --h2-size: 18px;
+  --h2-leading: 1.35;
+  --h3-size: 16px;
+  --h3-leading: 1.35;
+  --body-size: 16px;
+  --body-leading: 1.5;
+  --small-size: 14px;
+  --small-leading: 1.5;
+  --label-size: 12px;
+  --label-leading: 1.5;
+}
+
+[data-theme="dark"] {
+  --page: var(--palette-navy-950);
+  --card: var(--palette-navy-900);
+  --text: var(--palette-gray-100);
+  --muted: var(--palette-slate-200);
+  --field: var(--palette-slate-400);
+  --primary: var(--palette-blue-300);
+  --on-primary: var(--palette-navy-950);
+  --bar: var(--palette-blue-400);
+  --up: var(--palette-red-400);
+  --down: var(--palette-green-400);
+  /* Redeclared so the mix re-resolves against the dark values on any dark ancestor. */
+  --line: color-mix(in srgb, var(--field) 25%, transparent);
+  --tint: color-mix(in srgb, var(--primary) 12%, var(--card));
+}
+
+@media (min-width: 900px) {
+  :root {
+    --amount-size: 40px;
+    --h1-size: 30px;
+    --h2-size: 20px;
+  }
+}
