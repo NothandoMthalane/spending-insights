@@ -14,7 +14,7 @@ describe("Alert", () => {
     render(<Alert title="Could not load" />);
     const title = screen.getByText("Could not load");
     expect(title.className).toContain("text-h3");
-    expect(title.className).toContain("text-up");
+    expect(title.className).toContain("text-text");
   });
 
   it("empty uses role status", () => {

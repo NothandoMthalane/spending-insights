@@ -32,3 +32,29 @@ export const Empty: Story = {
     children: "Try a different date range.",
   },
 };
+
+export const Info: Story = {
+  args: {
+    tone: "info",
+    title: "6 transactions are pending",
+    children: "Pending amounts can still change.",
+  },
+};
+
+export const CenteredEmpty: Story = {
+  args: {
+    tone: "empty",
+    centered: true,
+    title: "No transactions yet",
+    children: "Try a different date range.",
+  },
+};
+
+export const CenteredError: Story = {
+  args: {
+    centered: true,
+    title: "We couldn't load this page",
+    children: "Something went wrong on our side.",
+    onRetry: fn(),
+  },
+};
