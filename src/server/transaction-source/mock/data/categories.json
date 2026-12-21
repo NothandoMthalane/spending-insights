@@ -1,0 +1,13 @@
+[
+  { "id": "groceries", "name": "Groceries", "kind": "SPENDING" },
+  { "id": "eating-out", "name": "Eating out", "kind": "SPENDING" },
+  { "id": "transport", "name": "Transport", "kind": "SPENDING" },
+  { "id": "household", "name": "Household", "kind": "SPENDING" },
+  { "id": "medical", "name": "Medical", "kind": "SPENDING" },
+  { "id": "personal", "name": "Personal", "kind": "SPENDING" },
+  { "id": "transfers", "name": "Transfers", "kind": "SPENDING" },
+  { "id": "fees", "name": "Fees", "kind": "SPENDING" },
+  { "id": "loans", "name": "Loans", "kind": "SPENDING" },
+  { "id": "subscriptions", "name": "Subscriptions", "kind": "SPENDING" },
+  { "id": "income", "name": "Income", "kind": "INCOME" }
+]

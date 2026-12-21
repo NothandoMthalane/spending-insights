@@ -1,0 +1,37 @@
+[
+  {
+    "id": "sample",
+    "name": "Thandi Mokoena",
+    "scenario": "sample customer",
+    "currentBalanceCents": 1872050,
+    "hasTransactions": true
+  },
+  {
+    "id": "new-customer",
+    "name": "Pieter van der Merwe",
+    "scenario": "new customer",
+    "currentBalanceCents": 0,
+    "hasTransactions": false
+  },
+  {
+    "id": "slow-connection",
+    "name": "Jade Smith",
+    "scenario": "slow connection",
+    "currentBalanceCents": 1562040,
+    "hasTransactions": true
+  },
+  {
+    "id": "service-problem",
+    "name": "Sipho Dlamini",
+    "scenario": "service problem",
+    "currentBalanceCents": 2017530,
+    "hasTransactions": true
+  },
+  {
+    "id": "overdrawn",
+    "name": "Lerato Khumalo",
+    "scenario": "overdrawn",
+    "currentBalanceCents": -385000,
+    "hasTransactions": true
+  }
+]
