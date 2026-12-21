@@ -20,7 +20,7 @@ How paging works:
 
 How the mock data is made:
 
-- **JSON files for fixed data, code only where it helps (chosen):** categories, monthly bills, merchants per category, customers with their balances, and the overdrawn customer's story are JSON. Code stamps each month's bills, adds a few seeded purchases per category, cuts the month at the injected `now` and marks recent card purchases as pending.
+- **JSON files for fixed data, code only where it helps (chosen):** categories, monthly bills, merchants per category, customers with their balances, and the overdrawn customer's story are JSON. Code stamps each month's bills, adds a few generated purchases per category, cuts the month at the injected `now` and marks recent card purchases as pending.
 - **A fixed JSON list of transactions:** simplest, but it goes stale and cannot follow the current date.
 
 Where the demo scenarios live:
@@ -34,7 +34,7 @@ Where the demo scenarios live:
 - `listTransactions` takes a range, `first` (capped at 100) and an optional `after` cursor. It returns the items, an end cursor and whether another page exists.
 - Each transaction has a `status`: `COMPLETED`, `PENDING` or `DECLINED`. A pending transaction has no posting date. A declined one never moved money, and the only reason is insufficient funds. The spending service, in a later change, leaves declined items out of totals and insights.
 - The current balance is stored per customer, as a bank would return it. The available balance adds the pending transactions.
-- The mock covers 24 full months plus the current month. Each month has a salary, the usual bills and about 30 to 50 payments. A month is seeded from the customer and the month, so past months never change. Card purchases clear two days after they happen, so today's and yesterday's are pending.
+- The mock covers 24 full months plus the current month. Each month has a salary, the usual bills and about 30 to 50 payments. A month's random numbers come from the customer's ID and the month, so past months never change. Card purchases clear two days after they happen, so today's and yesterday's are pending.
 - Demo customers: sample, new customer, slow connection, service problem and overdrawn. The overdrawn customer has a negative balance and a few declined payments, including a grocery shop that is declined, topped up from a savings transfer and paid again. These are dated in days before today, so the story is always recent.
 - The spending layer depends on the `TransactionSource` interface and never imports the mock. A lint rule and a test enforce this.
 - In production, the status, posting date and balances come from the provider. The code that sets them is part of the mock only.

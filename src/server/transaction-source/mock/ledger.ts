@@ -10,7 +10,7 @@ import merchantsJson from "./data/merchants.json";
 import scriptedJson from "./data/scripted-transactions.json";
 import { createRandom } from "./random";
 
-// What every payment is made from, whether it's a bill, a seeded purchase or
+// What every payment is made from, whether it's a bill, a generated purchase or
 // a scripted one. toTransaction turns it into what the bank returns.
 type Row = {
   id: string;
@@ -113,7 +113,8 @@ function toTransaction(row: Row, today: string): Transaction {
   };
 }
 
-// The whole month, seeded by customer and month, so a month never changes.
+// The whole month. Its random numbers come from the customer's ID and the
+// month, so a month never changes.
 // The ledger cuts off whatever hasn't happened yet.
 function buildMonth(customerId: string, month: string): Row[] {
   const random = createRandom(`${customerId}:${month}`);
