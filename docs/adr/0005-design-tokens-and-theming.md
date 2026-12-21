@@ -34,7 +34,10 @@ How the base components are made:
 - The theme is set by `data-theme` on `<html>`. `ThemeProvider` wraps `next-themes` with `defaultTheme="system"`.
 - A stored value that is not `light`, `dark` or `system` is removed on mount, and the toggle treats it as the device setting. `next-themes` does not validate stored values.
 - Inter loads through `next/font/local`. Icons come from `lucide-react`.
-- `Button`, `Card`, `Skeleton`, `Alert` and `ThemeToggle` live in `src/design-system/ui/` and `src/components/`. Each has a story. Storybook has a light and dark switch in its toolbar.
+- `Button`, `Card`, `Skeleton`, `Alert`, `Badge`, `CategoryIcon` and `Field` (with `TextInput` and `Select`) live in `src/design-system/ui/`. `ThemeToggle` lives in `src/components/`. Each has a story.
+- `Alert` has three tones (error, empty, info) and an inline or centred layout. Only its icon is coloured, so the title never carries meaning by colour alone. The info tone covers the mockups' notice.
+- `CategoryIcon` takes a Lucide icon component, not a name, so the mapping from category to icon stays in the feature code.
+- Components that hold state or data (stat card, month strip, period card, transaction list, pager, tabs) are not here. They belong to the features that use them. Storybook has a light and dark switch in its toolbar.
 - `cn` knows the custom font sizes, so `tailwind-merge` does not read `text-body` as a colour.
 - A test reads the token files and checks contrast for every text and surface pair, in both themes. It also checks that no hex value or palette variable appears outside the token files.
 
