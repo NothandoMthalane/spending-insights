@@ -13,6 +13,9 @@ export const DEMO_CUSTOMERS = MOCK_CUSTOMERS.map((customer) => ({
   displayName: `${customer.name} - ${customer.description}`,
 }));
 
+// "Continue as guest" signs in the sample customer.
+export const GUEST_CUSTOMER_ID = "cus_7Kq2mX9pLt";
+
 // The demo customers from mock/data/customers.json that play a scenario.
 const SLOW_CONNECTION_ID = "cus_3HdT6jZuQa";
 const SERVICE_PROBLEM_ID = "cus_Pm9sL2fGkx";

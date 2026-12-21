@@ -68,3 +68,19 @@ it("rejects an unknown customer without a cookie", async () => {
   );
   expect(response.headers.get("set-cookie")).toBeNull();
 });
+
+it("sends a body that isn't a form back to sign-in", async () => {
+  const response = await POST(
+    new Request("http://localhost:3000/api/auth/guest", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ customerId: SAMPLE }),
+    }),
+  );
+
+  expect(response.status).toBe(303);
+  expect(response.headers.get("location")).toBe(
+    "http://localhost:3000/sign-in",
+  );
+  expect(response.headers.get("set-cookie")).toBeNull();
+});

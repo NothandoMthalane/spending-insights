@@ -1,7 +1,6 @@
+import { redirect } from "next/navigation";
+
+// The overview is the home page. Signed-out visitors go on to sign-in.
 export default function HomePage() {
-  return (
-    <main className="p-4">
-      <h1 className="text-2xl font-bold">Spending Insights</h1>
-    </main>
-  );
+  redirect("/overview");
 }

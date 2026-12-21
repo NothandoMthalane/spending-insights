@@ -27,7 +27,9 @@ describe("default period", () => {
   it("goes back across the year end", () => {
     expect(resolvePeriod({}, AVAILABLE, "2027-01-03").month).toBe("2026-12");
   });
+});
 
+describe("invalid period", () => {
   it.each([
     ["a bad month", { month: "2026-13" }],
     ["text", { month: "last month" }],
@@ -40,9 +42,15 @@ describe("default period", () => {
       "an impossible date",
       { custom: { from: "2026-02-30", to: "2026-03-05" } },
     ],
+    ["an unknown preset", { range: "LAST_5_MONTHS" as "LAST_3_MONTHS" }],
     ["two fields", { month: "2026-10", range: "LAST_3_MONTHS" as const }],
-  ])("is used for %s", (_label, input) => {
-    expect(resolvePeriod(input, AVAILABLE, TODAY).month).toBe("2026-12");
+  ])("is rejected for %s", (_label, input) => {
+    expect.assertions(1);
+    try {
+      resolvePeriod(input, AVAILABLE, TODAY);
+    } catch (error) {
+      expect(hasErrorCode(error, "INVALID_PERIOD")).toBe(true);
+    }
   });
 });
 
