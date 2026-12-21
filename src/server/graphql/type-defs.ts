@@ -69,10 +69,45 @@ export const typeDefs = /* GraphQL */ `
     comparisonRange: DateRange
   }
 
+  "Spending is debits and income is credits. Declined transactions never count."
+  type SpendingSummary {
+    "This field and the two below are null when there is no earlier data to compare."
+    previousTotal: Money
+    change: Money
+    "Also null when the comparison period had no spending."
+    changePercent: Float
+    totalSpent: Money!
+    totalIncome: Money!
+    averageDailySpend: Money!
+    paymentCount: Int!
+  }
+
+  "Daily up to 31 days, weekly (from Monday) up to 92 days, monthly beyond."
+  enum Granularity {
+    DAY
+    WEEK
+    MONTH
+  }
+
+  "Both ends included. The first and last are cut to the period's edges."
+  type SpendingPoint {
+    from: Date!
+    to: Date!
+    spent: Money!
+  }
+
+  type SpendingTrend {
+    granularity: Granularity!
+    "Oldest first. Adds up to the summary's totalSpent."
+    points: [SpendingPoint!]!
+  }
+
   "Leave out period to get the default."
   type Query {
     me: Customer!
     categories: [Category!]!
     period(period: PeriodInput): ResolvedPeriod!
+    spendingSummary(period: PeriodInput): SpendingSummary!
+    spendingTrend(period: PeriodInput): SpendingTrend!
   }
 `;
