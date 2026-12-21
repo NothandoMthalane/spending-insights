@@ -22,11 +22,19 @@ describe("formatDate", () => {
   it("accepts an ISO date-time", () => {
     expect(formatDate("2026-12-17T23:30:00Z")).toBe("18 Dec 2026");
   });
+
+  it("shortens every month to three letters", () => {
+    expect(formatDate("2026-09-17")).toBe("17 Sep 2026");
+  });
 });
 
 describe("formatDateTime", () => {
   it("shows the Johannesburg time", () => {
     expect(formatDateTime("2026-12-17T14:09:00Z")).toBe("17 Dec 2026 at 16:09");
+  });
+
+  it("shows midnight as 00", () => {
+    expect(formatDateTime("2026-12-17T22:05:00Z")).toBe("18 Dec 2026 at 00:05");
   });
 });
 
@@ -41,6 +49,7 @@ describe("formatDateRange", () => {
 describe("formatMonth", () => {
   it("names the month", () => {
     expect(formatMonth("2026-12")).toBe("December 2026");
+    expect(formatMonth("2026-09")).toBe("September 2026");
   });
 });
 
