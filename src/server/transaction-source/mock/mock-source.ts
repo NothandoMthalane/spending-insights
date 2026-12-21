@@ -4,6 +4,7 @@ import { buildError } from "@/utils/errors";
 import type {
   Account,
   Category,
+  Customer,
   Transaction,
   TransactionSource,
 } from "../types";
@@ -13,8 +14,9 @@ import { buildLedger, historyStart } from "./ledger";
 
 type MockCustomer = {
   id: string;
+  accountId: string;
   name: string;
-  scenario: string;
+  description: string;
   currentBalanceCents: number;
   hasTransactions: boolean;
 };
@@ -41,6 +43,15 @@ export function createMockSource(now: () => Date): TransactionSource {
   }
 
   return {
+    async getCustomer(customerId): Promise<Customer> {
+      const customer = customerOf(customerId);
+      return {
+        id: customer.id,
+        displayName: customer.name,
+        description: customer.description,
+      };
+    },
+
     async getAccount(customerId): Promise<Account> {
       const customer = customerOf(customerId);
       const today = toJohannesburgDate(now());
@@ -50,7 +61,7 @@ export function createMockSource(now: () => Date): TransactionSource {
         .filter((tx) => tx.status === "PENDING")
         .reduce((sum, tx) => sum + signed(tx), 0);
       return {
-        id: `acc_${customerId}`,
+        id: customer.accountId,
         name: "Main Account",
         currency: "ZAR",
         availableBalanceCents: customer.currentBalanceCents + pendingNet,

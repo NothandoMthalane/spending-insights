@@ -1,36 +1,41 @@
 [
   {
-    "id": "sample",
+    "id": "cus_7Kq2mX9pLt",
+    "accountId": "acc_7Kq2mX9pLt",
     "name": "Thandi Mokoena",
-    "scenario": "sample customer",
+    "description": "sample customer",
     "currentBalanceCents": 1872050,
     "hasTransactions": true
   },
   {
-    "id": "new-customer",
+    "id": "cus_Vb4nR8wEyc",
+    "accountId": "acc_Vb4nR8wEyc",
     "name": "Pieter van der Merwe",
-    "scenario": "new customer",
+    "description": "new customer",
     "currentBalanceCents": 0,
     "hasTransactions": false
   },
   {
-    "id": "slow-connection",
+    "id": "cus_3HdT6jZuQa",
+    "accountId": "acc_3HdT6jZuQa",
     "name": "Jade Smith",
-    "scenario": "slow connection",
+    "description": "slow connection",
     "currentBalanceCents": 1562040,
     "hasTransactions": true
   },
   {
-    "id": "service-problem",
+    "id": "cus_Pm9sL2fGkx",
+    "accountId": "acc_Pm9sL2fGkx",
     "name": "Sipho Dlamini",
-    "scenario": "service problem",
+    "description": "service problem",
     "currentBalanceCents": 2017530,
     "hasTransactions": true
   },
   {
-    "id": "overdrawn",
+    "id": "cus_Wy5cN7rBhe",
+    "accountId": "acc_Wy5cN7rBhe",
     "name": "Lerato Khumalo",
-    "scenario": "overdrawn",
+    "description": "overdrawn",
     "currentBalanceCents": -385000,
     "hasTransactions": true
   }

@@ -1,6 +1,6 @@
 import { ChevronRight } from "lucide-react";
 
-export type Scenario = { id: string; scenario: string; name: string };
+export type Scenario = { id: string; description: string; name: string };
 
 export function ScenarioList({
   scenarios,
@@ -22,7 +22,7 @@ export function ScenarioList({
             >
               <span className="flex flex-col">
                 <span className="font-semibold text-text first-letter:uppercase">
-                  {scenario.scenario}
+                  {scenario.description}
                 </span>
                 <span className="text-small text-muted">{scenario.name}</span>
               </span>
