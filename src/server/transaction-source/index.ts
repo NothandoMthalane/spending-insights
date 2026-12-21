@@ -8,6 +8,8 @@ export type * from "./types";
 
 export const DEMO_CUSTOMERS = MOCK_CUSTOMERS.map((customer) => ({
   id: customer.id,
+  name: customer.name,
+  scenario: customer.scenario,
   displayName: `${customer.name} - ${customer.scenario}`,
 }));
 
