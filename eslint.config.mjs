@@ -56,11 +56,12 @@ const importZones = [
       "Components can't import hooks. Pass the data and callbacks in as props.",
   },
   {
-    // Route handlers in app/api run on the server, so they are left out.
+    // Route handlers in app/api run on the server, so they are left out. So is
+    // the sign-in page, a server component that lists the demo customers.
     target: [
       ...CLIENT_FOLDERS,
       "./src/app/*.{ts,tsx}",
-      "./src/app/!(api)/**/*",
+      "./src/app/!(api|sign-in)/**/*",
     ],
     from: "./src/server",
     message: "Client code can't import server code. Use the GraphQL API.",

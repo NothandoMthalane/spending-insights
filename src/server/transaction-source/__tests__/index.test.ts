@@ -20,14 +20,36 @@ function setup() {
 describe("demo scenarios", () => {
   it("lists the five demo customers with their scenario", () => {
     expect(DEMO_CUSTOMERS).toEqual([
-      { id: "sample", displayName: "Thandi Mokoena - sample customer" },
+      {
+        id: "sample",
+        name: "Thandi Mokoena",
+        scenario: "sample customer",
+        displayName: "Thandi Mokoena - sample customer",
+      },
       {
         id: "new-customer",
+        name: "Pieter van der Merwe",
+        scenario: "new customer",
         displayName: "Pieter van der Merwe - new customer",
       },
-      { id: "slow-connection", displayName: "Jade Smith - slow connection" },
-      { id: "service-problem", displayName: "Sipho Dlamini - service problem" },
-      { id: "overdrawn", displayName: "Lerato Khumalo - overdrawn" },
+      {
+        id: "slow-connection",
+        name: "Jade Smith",
+        scenario: "slow connection",
+        displayName: "Jade Smith - slow connection",
+      },
+      {
+        id: "service-problem",
+        name: "Sipho Dlamini",
+        scenario: "service problem",
+        displayName: "Sipho Dlamini - service problem",
+      },
+      {
+        id: "overdrawn",
+        name: "Lerato Khumalo",
+        scenario: "overdrawn",
+        displayName: "Lerato Khumalo - overdrawn",
+      },
     ]);
   });
 
