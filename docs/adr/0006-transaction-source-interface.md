@@ -21,12 +21,11 @@ How paging works:
 How the mock data is made:
 
 - **JSON files for fixed data, code only where it helps (chosen):** categories, monthly bills, merchants per category, customers with their balances, and the overdrawn customer's story are JSON. Code stamps each month's bills, adds a few seeded purchases per category, cuts the month at the injected `now` and marks recent card purchases as pending.
-- **Generating everything in code:** flexible, but the rules for amounts and balances became hard to read and to change.
 - **A fixed JSON list of transactions:** simplest, but it goes stale and cannot follow the current date.
 
 Where the demo scenarios live:
 
-- **One check in the file that picks the source (chosen):** before each customer request, `index.ts` waits two seconds for the slow customer and, for the service-problem customer, rejects reads that start before the default period. Nothing else knows the scenarios exist.
+- **One check in the file that picks the source (chosen):** in `index.ts`, every request for the slow-connection customer takes two seconds, and the service-problem customer's requests fail when they start before the default period. Other customers are unaffected, and nothing else knows the scenarios exist.
 - **Flags or branches in the UI:** quick, but scenario code would spread through the app and ship to production.
 
 ## Decision
