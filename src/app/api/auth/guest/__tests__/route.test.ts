@@ -25,9 +25,7 @@ it("signs in the chosen customer and redirects to returnTo", async () => {
   });
 
   expect(response.status).toBe(303);
-  expect(response.headers.get("location")).toBe(
-    "http://localhost:3000/insights?month=2026-11",
-  );
+  expect(response.headers.get("location")).toBe("/insights?month=2026-11");
   expect(await verifySession(tokenOf(response))).toBe(OVERDRAWN);
 });
 
@@ -54,18 +52,14 @@ it("ignores an off-site returnTo", async () => {
     returnTo: "https://evil.example",
   });
 
-  expect(response.headers.get("location")).toBe(
-    "http://localhost:3000/overview",
-  );
+  expect(response.headers.get("location")).toBe("/overview");
 });
 
 it("rejects an unknown customer without a cookie", async () => {
   const response = await post({ customerId: "admin" });
 
   expect(response.status).toBe(303);
-  expect(response.headers.get("location")).toBe(
-    "http://localhost:3000/sign-in",
-  );
+  expect(response.headers.get("location")).toBe("/sign-in");
   expect(response.headers.get("set-cookie")).toBeNull();
 });
 
@@ -79,8 +73,6 @@ it("sends a body that isn't a form back to sign-in", async () => {
   );
 
   expect(response.status).toBe(303);
-  expect(response.headers.get("location")).toBe(
-    "http://localhost:3000/sign-in",
-  );
+  expect(response.headers.get("location")).toBe("/sign-in");
   expect(response.headers.get("set-cookie")).toBeNull();
 });
