@@ -1,0 +1,74 @@
+{
+  "overdrawn": [
+    {
+      "id": "declined-1",
+      "daysAgo": 75,
+      "time": "17:40",
+      "type": "CARD_PURCHASE",
+      "direction": "DEBIT",
+      "categoryId": "groceries",
+      "merchant": "Harvest Pantry",
+      "place": "Sea Point",
+      "amountCents": 128450,
+      "declined": true
+    },
+    {
+      "id": "declined-2",
+      "daysAgo": 48,
+      "time": "19:05",
+      "type": "CARD_PURCHASE",
+      "direction": "DEBIT",
+      "categoryId": "eating-out",
+      "merchant": "Karoo Grill",
+      "place": "Century City",
+      "amountCents": 64000,
+      "declined": true
+    },
+    {
+      "id": "declined-3",
+      "daysAgo": 20,
+      "time": "10:12",
+      "type": "CARD_PURCHASE",
+      "direction": "DEBIT",
+      "categoryId": "groceries",
+      "merchant": "Fresh Basket",
+      "place": "Claremont",
+      "amountCents": 156780,
+      "declined": true
+    },
+    {
+      "id": "top-up",
+      "daysAgo": 20,
+      "time": "10:31",
+      "type": "TRANSFER",
+      "direction": "CREDIT",
+      "categoryId": "income",
+      "merchant": "Savings account",
+      "description": "Transfer from Savings account",
+      "amountCents": 200000
+    },
+    {
+      "id": "retry",
+      "daysAgo": 20,
+      "time": "10:38",
+      "type": "CARD_PURCHASE",
+      "direction": "DEBIT",
+      "categoryId": "groceries",
+      "merchant": "Fresh Basket",
+      "place": "Claremont",
+      "amountCents": 156780
+    },
+    {
+      "id": "declined-4",
+      "daysAgo": 6,
+      "time": "13:20",
+      "type": "CARD_PURCHASE",
+      "direction": "DEBIT",
+      "categoryId": "personal",
+      "merchant": "Thread & Co",
+      "place": "V&A Waterfront",
+      "amountCents": 89900,
+      "declined": true
+    }
+  ]
+}

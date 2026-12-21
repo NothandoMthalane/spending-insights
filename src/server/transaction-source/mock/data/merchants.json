@@ -1,0 +1,188 @@
+[
+  {
+    "categoryId": "groceries",
+    "type": "CARD_PURCHASE",
+    "minCount": 8,
+    "maxCount": 10,
+    "merchants": [
+      {
+        "name": "Fresh Basket",
+        "place": "Claremont",
+        "minCents": 60000,
+        "maxCents": 220000
+      },
+      {
+        "name": "Green Valley Market",
+        "place": "Rondebosch",
+        "minCents": 50000,
+        "maxCents": 200000
+      },
+      {
+        "name": "Corner Bakery",
+        "place": "Observatory",
+        "minCents": 8000,
+        "maxCents": 40000
+      },
+      {
+        "name": "Harvest Pantry",
+        "place": "Sea Point",
+        "minCents": 70000,
+        "maxCents": 250000
+      }
+    ]
+  },
+  {
+    "categoryId": "eating-out",
+    "type": "CARD_PURCHASE",
+    "minCount": 5,
+    "maxCount": 7,
+    "merchants": [
+      {
+        "name": "Karoo Grill",
+        "place": "Century City",
+        "minCents": 25000,
+        "maxCents": 120000
+      },
+      {
+        "name": "Little Owl Coffee",
+        "place": "Woodstock",
+        "minCents": 6000,
+        "maxCents": 15000
+      },
+      {
+        "name": "Harbour Fish Shack",
+        "place": "Hout Bay",
+        "minCents": 20000,
+        "maxCents": 90000
+      },
+      {
+        "name": "Marula Kitchen",
+        "place": "Gardens",
+        "minCents": 18000,
+        "maxCents": 80000
+      }
+    ]
+  },
+  {
+    "categoryId": "transport",
+    "type": "CARD_PURCHASE",
+    "minCount": 3,
+    "maxCount": 5,
+    "merchants": [
+      {
+        "name": "Peak Fuel Stop",
+        "place": "N2 Highway",
+        "minCents": 40000,
+        "maxCents": 110000
+      },
+      {
+        "name": "GoRide",
+        "place": "Cape Town",
+        "minCents": 8000,
+        "maxCents": 35000
+      },
+      {
+        "name": "City Parking",
+        "place": "Cape Town CBD",
+        "minCents": 3000,
+        "maxCents": 12000
+      }
+    ]
+  },
+  {
+    "categoryId": "household",
+    "type": "CARD_PURCHASE",
+    "minCount": 1,
+    "maxCount": 3,
+    "merchants": [
+      {
+        "name": "Nailhead Hardware",
+        "place": "Tokai",
+        "minCents": 40000,
+        "maxCents": 250000
+      },
+      {
+        "name": "Home Nest",
+        "place": "Canal Walk",
+        "minCents": 50000,
+        "maxCents": 220000
+      }
+    ]
+  },
+  {
+    "categoryId": "medical",
+    "type": "CARD_PURCHASE",
+    "minCount": 1,
+    "maxCount": 2,
+    "merchants": [
+      {
+        "name": "Wellness Pharmacy",
+        "place": "Newlands",
+        "minCents": 30000,
+        "maxCents": 200000
+      },
+      {
+        "name": "Southside Dental",
+        "place": "Constantia",
+        "minCents": 80000,
+        "maxCents": 300000
+      }
+    ]
+  },
+  {
+    "categoryId": "personal",
+    "type": "CARD_PURCHASE",
+    "minCount": 1,
+    "maxCount": 3,
+    "merchants": [
+      {
+        "name": "Thread & Co",
+        "place": "V&A Waterfront",
+        "minCents": 50000,
+        "maxCents": 400000
+      },
+      {
+        "name": "Sharp Cuts Barber",
+        "place": "Kenilworth",
+        "minCents": 12000,
+        "maxCents": 25000
+      },
+      {
+        "name": "Page Turner Books",
+        "place": "Cavendish",
+        "minCents": 15000,
+        "maxCents": 45000
+      }
+    ]
+  },
+  {
+    "categoryId": "transfers",
+    "type": "TRANSFER",
+    "minCount": 1,
+    "maxCount": 2,
+    "merchants": [
+      {
+        "name": "Savings account",
+        "description": "Transfer to Savings account",
+        "minCents": 200000,
+        "maxCents": 600000
+      },
+      {
+        "name": "Family support",
+        "description": "Transfer to Family support",
+        "minCents": 100000,
+        "maxCents": 350000
+      }
+    ]
+  },
+  {
+    "categoryId": "fees",
+    "type": "FEE",
+    "minCount": 1,
+    "maxCount": 2,
+    "merchants": [
+      { "name": "Monthly account fee", "minCents": 6000, "maxCents": 12000 },
+      { "name": "Cash withdrawal fee", "minCents": 3000, "maxCents": 8000 }
+    ]
+  }
+]

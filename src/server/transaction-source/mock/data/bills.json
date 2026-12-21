@@ -1,0 +1,112 @@
+[
+  {
+    "merchant": "Fynbos Engineering",
+    "day": 1,
+    "time": "00:01",
+    "type": "SALARY",
+    "direction": "CREDIT",
+    "categoryId": "income",
+    "minCents": 6500000,
+    "maxCents": 6500000
+  },
+  {
+    "merchant": "Home loan repayment",
+    "day": 1,
+    "time": "00:05",
+    "type": "DEBIT_ORDER",
+    "direction": "DEBIT",
+    "categoryId": "loans",
+    "minCents": 1485000,
+    "maxCents": 1485000
+  },
+  {
+    "merchant": "Vehicle finance repayment",
+    "day": 1,
+    "time": "00:10",
+    "type": "DEBIT_ORDER",
+    "direction": "DEBIT",
+    "categoryId": "loans",
+    "minCents": 692000,
+    "maxCents": 692000
+  },
+  {
+    "merchant": "Municipal rates",
+    "day": 1,
+    "time": "00:15",
+    "type": "DEBIT_ORDER",
+    "direction": "DEBIT",
+    "categoryId": "household",
+    "minCents": 145000,
+    "maxCents": 145000
+  },
+  {
+    "merchant": "Body corporate levy",
+    "day": 1,
+    "time": "00:20",
+    "type": "DEBIT_ORDER",
+    "direction": "DEBIT",
+    "categoryId": "household",
+    "minCents": 235000,
+    "maxCents": 235000
+  },
+  {
+    "merchant": "Fibre internet",
+    "day": 1,
+    "time": "00:25",
+    "type": "DEBIT_ORDER",
+    "direction": "DEBIT",
+    "categoryId": "household",
+    "minCents": 69900,
+    "maxCents": 69900
+  },
+  {
+    "merchant": "Home insurance",
+    "day": 2,
+    "time": "06:00",
+    "type": "DEBIT_ORDER",
+    "direction": "DEBIT",
+    "categoryId": "household",
+    "minCents": 48500,
+    "maxCents": 48500
+  },
+  {
+    "merchant": "Netflix",
+    "day": 5,
+    "time": "07:12",
+    "type": "CARD_PURCHASE",
+    "direction": "DEBIT",
+    "categoryId": "subscriptions",
+    "minCents": 19900,
+    "maxCents": 19900
+  },
+  {
+    "merchant": "YouTube Premium",
+    "day": 11,
+    "time": "07:30",
+    "type": "CARD_PURCHASE",
+    "direction": "DEBIT",
+    "categoryId": "subscriptions",
+    "minCents": 7199,
+    "maxCents": 7199
+  },
+  {
+    "merchant": "Claude Pro",
+    "day": 14,
+    "time": "09:00",
+    "type": "CARD_PURCHASE",
+    "direction": "DEBIT",
+    "categoryId": "subscriptions",
+    "minCents": 33000,
+    "maxCents": 39000
+  },
+  {
+    "merchant": "Prepaid electricity",
+    "day": 15,
+    "time": "18:20",
+    "type": "CARD_PURCHASE",
+    "direction": "DEBIT",
+    "categoryId": "household",
+    "minCents": 180000,
+    "maxCents": 220000
+  }
+]
