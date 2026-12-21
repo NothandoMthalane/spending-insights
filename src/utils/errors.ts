@@ -1,6 +1,7 @@
 export const ERROR_MESSAGES = {
   INVALID_CURSOR: "Invalid cursor",
   UNKNOWN_CUSTOMER: "Unknown customer",
+  INVALID_PERIOD: "Invalid period",
   PERIOD_OUT_OF_RANGE: "Period is outside the available data",
   SERVICE_UNAVAILABLE: "Service unavailable",
 } as const;

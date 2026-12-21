@@ -10,6 +10,7 @@ import { DateScalar, YearMonthScalar } from "./scalars";
 // mask, which logs it and returns INTERNAL.
 function mapError(error: unknown): never {
   if (
+    hasErrorCode(error, "INVALID_PERIOD") ||
     hasErrorCode(error, "PERIOD_OUT_OF_RANGE") ||
     hasErrorCode(error, "INVALID_CURSOR")
   ) {

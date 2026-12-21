@@ -164,6 +164,10 @@ describe("bad input", () => {
     ["a malformed month", { month: "2026-13" }],
     ["a malformed date", { custom: { from: "2026-02-30", to: "2026-03-01" } }],
     [
+      "a range that ends before it starts",
+      { custom: { from: "2026-03-10", to: "2026-03-01" } },
+    ],
+    [
       "a period with no data",
       { custom: { from: "2020-01-01", to: "2020-01-31" } },
     ],

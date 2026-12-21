@@ -1,12 +1,15 @@
-import { render, screen } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 
 import HomePage from "../page";
 
-it("shows the app name", () => {
-  render(<HomePage />);
+const { redirect } = vi.hoisted(() => ({
+  redirect: vi.fn(() => {
+    throw new Error("NEXT_REDIRECT");
+  }),
+}));
+vi.mock("next/navigation", () => ({ redirect }));
 
-  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
-    "Spending Insights",
-  );
+it("redirects to the overview", () => {
+  expect(() => HomePage()).toThrow("NEXT_REDIRECT");
+  expect(redirect).toHaveBeenCalledWith("/overview");
 });

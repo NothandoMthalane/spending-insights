@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { DEMO_CUSTOMERS, createTransactionSource } from "..";
+import { DEMO_CUSTOMERS, GUEST_CUSTOMER_ID, createTransactionSource } from "..";
 
 const SAMPLE = "cus_7Kq2mX9pLt";
 const NEW_CUSTOMER = "cus_Vb4nR8wEyc";
@@ -57,6 +57,10 @@ describe("demo scenarios", () => {
         displayName: "Lerato Khumalo - overdrawn",
       },
     ]);
+  });
+
+  it("signs guests in as the sample customer", () => {
+    expect(GUEST_CUSTOMER_ID).toBe(SAMPLE);
   });
 
   it("serves the sample customer without delay", async () => {

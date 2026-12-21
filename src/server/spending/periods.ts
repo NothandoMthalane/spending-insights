@@ -93,18 +93,19 @@ function resolveRequested(
   input: PeriodInput,
   available: DateRange,
   today: string,
-): ResolvedPeriod | null {
+): ResolvedPeriod {
   const { month, range, custom } = input;
   const set = [month, range, custom].filter((value) => value != null);
-  if (set.length !== 1) return null;
+  if (set.length !== 1) throw buildError("INVALID_PERIOD");
 
   if (month != null) {
-    return isYearMonth(month) ? resolveMonth(month, available, today) : null;
+    if (!isYearMonth(month)) throw buildError("INVALID_PERIOD");
+    return resolveMonth(month, available, today);
   }
 
   if (range != null) {
     const count = PRESET_MONTHS[range];
-    if (!count) return null;
+    if (!count) throw buildError("INVALID_PERIOD");
     return {
       month: null,
       range: trim(fullMonths(count, 1, today), available, today),
@@ -112,10 +113,14 @@ function resolveRequested(
     };
   }
 
-  if (!custom || !isCalendarDate(custom.from) || !isCalendarDate(custom.to)) {
-    return null;
+  if (
+    !custom ||
+    !isCalendarDate(custom.from) ||
+    !isCalendarDate(custom.to) ||
+    custom.from > custom.to
+  ) {
+    throw buildError("INVALID_PERIOD");
   }
-  if (custom.from > custom.to) return null;
   // Compared on the days shown, so a trimmed range is compared like for like.
   const trimmed = trim(custom, available, today);
   return {
@@ -126,16 +131,20 @@ function resolveRequested(
 }
 
 // today and the dates are Johannesburg calendar dates (YYYY-MM-DD).
-// Malformed input falls back to the default period. A range partly outside the
-// data is trimmed; one entirely outside it throws PERIOD_OUT_OF_RANGE.
+// No period gives the default one. A malformed period throws INVALID_PERIOD
+// rather than quietly showing a different one. A range partly outside the data
+// is trimmed; one entirely outside it throws PERIOD_OUT_OF_RANGE.
 export function resolvePeriod(
   input: PeriodInput | null | undefined,
   available: DateRange,
   today: string,
 ): ResolvedPeriod {
-  const resolved =
-    (input && resolveRequested(input, available, today)) ||
-    resolveMonth(defaultPeriodStart(today).slice(0, 7), available, today);
+  const isEmpty =
+    !input ||
+    (input.month == null && input.range == null && input.custom == null);
+  const resolved = isEmpty
+    ? resolveMonth(defaultPeriodStart(today).slice(0, 7), available, today)
+    : resolveRequested(input, available, today);
 
   const { comparisonRange } = resolved;
   const hasEarlierData =
