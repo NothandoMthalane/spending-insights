@@ -3,13 +3,20 @@
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
+import { cn } from "@/utils/cn";
 
 const noopSubscribe = () => () => {};
 
 const BUTTON_CLASS =
   "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-text hover:bg-tint";
 
-export function ThemeToggle({ showLabel = false }: { showLabel?: boolean }) {
+export function ThemeToggle({
+  showLabel = false,
+  className,
+}: {
+  showLabel?: boolean;
+  className?: string;
+}) {
   const { resolvedTheme, setTheme } = useTheme();
   // false on the server and during hydration, true afterwards, so the first
   // client render matches the server markup.
@@ -25,7 +32,7 @@ export function ThemeToggle({ showLabel = false }: { showLabel?: boolean }) {
         type="button"
         disabled
         aria-label="Change theme"
-        className={BUTTON_CLASS}
+        className={cn(BUTTON_CLASS, className)}
       />
     );
   }
@@ -43,7 +50,7 @@ export function ThemeToggle({ showLabel = false }: { showLabel?: boolean }) {
       type="button"
       aria-label={showLabel ? undefined : label}
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className={BUTTON_CLASS}
+      className={cn(BUTTON_CLASS, className)}
     >
       <Icon aria-hidden="true" className="size-5" />
       {showLabel ? <span>{label}</span> : null}
