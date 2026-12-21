@@ -24,16 +24,19 @@ const PLACEMENT_CLASS = {
 export function MenuLinks({
   currentPath,
   placement,
+  search = "",
 }: {
   currentPath: string;
   placement: "sidebar" | "bottom";
+  // The period, as "?month=..." or "", so it follows the person between pages.
+  search?: string;
 }) {
   return MENU_ITEMS.map(({ href, label, Icon }) => {
     const current = isCurrent(href, currentPath);
     return (
       <Link
         key={href}
-        href={href}
+        href={`${href}${search}`}
         aria-current={current ? "page" : undefined}
         className={cn(
           "relative flex items-center rounded-lg text-muted before:absolute before:rounded-full",

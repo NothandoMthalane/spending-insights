@@ -3,11 +3,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AppLayout } from "../app-layout";
 
-const { usePathname } = vi.hoisted(() => ({ usePathname: vi.fn() }));
-vi.mock("next/navigation", () => ({ usePathname }));
+const { usePathname, useSearchParams } = vi.hoisted(() => ({
+  usePathname: vi.fn(),
+  useSearchParams: vi.fn(),
+}));
+vi.mock("next/navigation", () => ({ usePathname, useSearchParams }));
 
-function renderAt(pathname: string) {
+function renderAt(pathname: string, search = "") {
   usePathname.mockReturnValue(pathname);
+  useSearchParams.mockReturnValue(new URLSearchParams(search));
   return render(
     <AppLayout>
       <h1>Page content</h1>
@@ -48,6 +52,30 @@ describe("AppLayout", () => {
         "/transactions",
       ]);
     }
+  });
+
+  it("carries the period to the other pages, but not page filters", () => {
+    renderAt("/transactions", "?month=2026-11&q=coffee");
+    for (const menu of menus()) {
+      expect(
+        within(menu)
+          .getAllByRole("link")
+          .map((link) => link.getAttribute("href")),
+      ).toEqual([
+        "/overview?month=2026-11",
+        "/insights?month=2026-11",
+        "/transactions?month=2026-11",
+      ]);
+    }
+  });
+
+  it("does not carry a malformed period", () => {
+    renderAt("/overview", "?range=soon");
+    expect(
+      within(menus()[0])
+        .getByRole("link", { name: "Insights" })
+        .getAttribute("href"),
+    ).toBe("/insights");
   });
 
   it("marks only the current page in each menu", () => {
