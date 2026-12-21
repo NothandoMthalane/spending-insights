@@ -12,3 +12,7 @@ export function sanitizeReturnTo(value: unknown): string {
 
   return value;
 }
+
+export function buildSignInPath(returnTo: string): string {
+  return `/sign-in?${new URLSearchParams({ returnTo })}`;
+}
