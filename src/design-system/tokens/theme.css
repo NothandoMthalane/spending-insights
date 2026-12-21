@@ -1,0 +1,43 @@
+/* Tailwind utilities built from the semantic roles. `inline` keeps the
+   var() references live, so [data-theme="dark"] on any ancestor flips them. */
+@theme inline {
+  --color-*: initial;
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-field: var(--field);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-bar: var(--bar);
+  --color-up: var(--up);
+  --color-down: var(--down);
+  --color-line: var(--line);
+  --color-tint: var(--tint);
+
+  --breakpoint-desktop: 900px;
+
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  --text-amount: var(--amount-size);
+  --text-amount--line-height: var(--amount-leading);
+  --text-amount--font-weight: 700;
+  --text-h1: var(--h1-size);
+  --text-h1--line-height: var(--h1-leading);
+  --text-h1--font-weight: 700;
+  --text-h2: var(--h2-size);
+  --text-h2--line-height: var(--h2-leading);
+  --text-h2--font-weight: 600;
+  --text-h3: var(--h3-size);
+  --text-h3--line-height: var(--h3-leading);
+  --text-h3--font-weight: 600;
+  --text-body: var(--body-size);
+  --text-body--line-height: var(--body-leading);
+  --text-body--font-weight: 400;
+  --text-small: var(--small-size);
+  --text-small--line-height: var(--small-leading);
+  --text-small--font-weight: 400;
+  --text-label: var(--label-size);
+  --text-label--line-height: var(--label-leading);
+  --text-label--font-weight: 500;
+}

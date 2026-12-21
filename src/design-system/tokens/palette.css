@@ -1,0 +1,21 @@
+/* Raw colours. The only place hex values are allowed. */
+:root {
+  --palette-gray-100: #f3f4f6;
+  --palette-white: #ffffff;
+  --palette-gray-900: #111827;
+  --palette-gray-600: #4b5563;
+  --palette-gray-500: #6b7280;
+  --palette-blue-700: #1d4ed8;
+  --palette-blue-500: #5585ea;
+  --palette-red-700: #b91c1c;
+  --palette-green-800: #166534;
+
+  --palette-navy-950: #0b1730;
+  --palette-navy-900: #13233f;
+  --palette-slate-200: #a9b4c6;
+  --palette-slate-400: #7388ab;
+  --palette-blue-300: #7cb0ff;
+  --palette-blue-400: #4f78bf;
+  --palette-red-400: #f87171;
+  --palette-green-400: #4ade80;
+}
