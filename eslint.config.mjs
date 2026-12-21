@@ -90,6 +90,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "src/__generated__/**",
     "storybook-static/**",
+    "playwright-report/**",
+    "test-results/**",
   ]),
 ]);
 

@@ -11,7 +11,9 @@ export async function POST(request: Request) {
     new Response(null, {
       status: 303,
       headers: {
-        Location: new URL(path, request.url).toString(),
+        // Relative, so the browser keeps the host it used. Behind Docker,
+        // request.url carries the bind address (0.0.0.0), not the public host.
+        Location: path,
         ...(cookie ? { "Set-Cookie": cookie } : {}),
       },
     });

@@ -37,8 +37,9 @@ jobs:
       - run: npm ci
       - run: ${{ matrix.run }}
 
+  # The E2E tests run here, against the image a reviewer would run.
   docker:
-    name: docker
+    name: docker-e2e
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -59,3 +60,24 @@ jobs:
         run: |
           curl --fail http://localhost:3000/api/health
           test "$(docker exec app id -u)" != "0"
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Install the browsers
+        run: npx playwright install --with-deps chromium webkit
+      - name: Run the E2E tests against the container
+        run: npm run test:e2e
+      - name: Upload the test report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+      - name: Show the container logs
+        if: failure()
+        run: docker logs app

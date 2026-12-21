@@ -9,8 +9,6 @@ it("clears the cookie and returns to sign-in", async () => {
   );
 
   expect(response.status).toBe(303);
-  expect(response.headers.get("location")).toBe(
-    "http://localhost:3000/sign-in",
-  );
+  expect(response.headers.get("location")).toBe("/sign-in");
   expect(response.headers.get("set-cookie")).toMatch(/Max-Age=0/);
 });
