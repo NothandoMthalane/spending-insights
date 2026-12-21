@@ -51,7 +51,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
       <nav
         aria-label="Main"
-        className="sticky bottom-0 grid grid-cols-3 border-t border-line bg-card p-1.5 desktop:hidden"
+        className="sticky bottom-0 grid grid-cols-3 border-t border-line bg-card p-1.5 pb-[calc(--spacing(1.5)+env(safe-area-inset-bottom))] desktop:hidden"
       >
         <MenuLinks currentPath={currentPath} placement="bottom" />
       </nav>

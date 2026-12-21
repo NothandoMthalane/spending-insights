@@ -1,10 +1,10 @@
 "use client";
 
 import { PageError } from "@/components/page-error";
-import { AppLayout } from "@/layouts/app-layout/app-layout";
 
-// Sits above the (app) layout, so a crash there is caught too; that's why it
-// adds the menu itself. Errors in the root layout go to Next's global error.
+// Catches crashes outside the (app) group, such as sign-in, and in the (app)
+// layout itself, so it has no menu. Errors in the root layout go to Next's
+// global error.
 export default function ErrorPage({
   retry,
 }: {
@@ -12,8 +12,8 @@ export default function ErrorPage({
   retry: () => void;
 }) {
   return (
-    <AppLayout>
+    <main className="flex min-h-dvh flex-col px-4">
       <PageError onRetry={retry} />
-    </AppLayout>
+    </main>
   );
 }
