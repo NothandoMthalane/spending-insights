@@ -6,9 +6,39 @@ import { signInAsGuest } from "./helpers";
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const COLOR_SCHEMES = ["light", "dark"] as const;
 
-const PAGES = [
+type AuditedPage = {
+  name: string;
+  path: string;
+  signedIn: boolean;
+  // Waits for the page's data, so axe checks what the customer reads rather
+  // than the skeletons.
+  ready?: (page: Page) => Promise<void>;
+};
+
+const overviewChart = (page: Page) =>
+  page.getByRole("img", { name: /^Spending by (day|week|month), / });
+
+const PAGES: AuditedPage[] = [
   { name: "sign-in", path: "/sign-in", signedIn: false },
-  { name: "overview", path: "/overview", signedIn: true },
+  {
+    name: "overview",
+    path: "/overview",
+    signedIn: true,
+    ready: async (page) => {
+      await expect(overviewChart(page)).toBeVisible();
+      await expect(page.getByText("Main Account")).toBeVisible();
+    },
+  },
+  {
+    name: "overview table view",
+    path: "/overview",
+    signedIn: true,
+    ready: async (page) => {
+      await expect(overviewChart(page)).toBeVisible();
+      await page.getByRole("button", { name: "View as table" }).click();
+      await expect(page.getByRole("table")).toBeVisible();
+    },
+  },
   { name: "not found", path: "/no-such-page", signedIn: true },
 ];
 
@@ -28,7 +58,7 @@ async function expectNoHorizontalScroll(page: Page) {
   expect(overflow).toBe(0);
 }
 
-for (const { name, path, signedIn } of PAGES) {
+for (const { name, path, signedIn, ready } of PAGES) {
   test(`${name} passes axe in light and dark and fits the screen`, async ({
     page,
   }) => {
@@ -43,6 +73,7 @@ for (const { name, path, signedIn } of PAGES) {
           "data-theme",
           colorScheme,
         );
+        await ready?.(page);
         await expectAccessible(page);
         await expectNoHorizontalScroll(page);
       });
