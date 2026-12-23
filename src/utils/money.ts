@@ -1,13 +1,33 @@
 const NBSP = "\u00A0";
 
-export function formatMoney(amountCents: number): string {
+const CURRENCY = { style: "currency", currency: "ZAR" } as const;
+
+const EXACT = new Intl.NumberFormat("en-ZA", CURRENCY);
+
+const ROUNDED = new Intl.NumberFormat("en-ZA", {
+  ...CURRENCY,
+  maximumFractionDigits: 0,
+  roundingMode: "halfExpand",
+  signDisplay: "negative",
+});
+
+function format(formatter: Intl.NumberFormat, amountCents: number): string {
   if (!Number.isInteger(amountCents)) {
     throw new RangeError(`Expected whole cents, got ${amountCents}`);
   }
-  const sign = amountCents < 0 ? "-" : "";
-  const absolute = Math.abs(amountCents);
-  const rands = Math.trunc(absolute / 100);
-  const cents = absolute % 100;
-  const grouped = String(rands).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
-  return `${sign}R${grouped}.${String(cents).padStart(2, "0")}`;
+  const amount = `${amountCents}E-2` as Intl.StringNumericLiteral;
+  return formatter
+    .formatToParts(amount)
+    .map((part) => {
+      if (part.type === "literal") return "";
+      if (part.type === "decimal") return ".";
+      if (part.type === "group") return NBSP;
+      return part.value;
+    })
+    .join("");
 }
+
+export const formatMoney = (amountCents: number) => format(EXACT, amountCents);
+
+export const formatMoneyRounded = (amountCents: number) =>
+  format(ROUNDED, amountCents);
