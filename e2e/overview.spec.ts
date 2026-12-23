@@ -1,9 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
 import { signInAsGuest } from "./helpers";
 
-// Matches the money helpers' output; \s covers the non-breaking space.
-const WITH_CENTS = /^-?R\d{1,3}(\s\d{3})*\.\d{2}$/;
-const WHOLE_RANDS = /^-?R\d{1,3}(\s\d{3})*$/;
+// Match formatMoney and formatMoneyRounded; \s covers the non-breaking space.
+const MONEY = /^-?R\d{1,3}(\s\d{3})*\.\d{2}$/;
+const ROUNDED_MONEY = /^-?R\d{1,3}(\s\d{3})*$/;
 const DATE = /^\d{1,2} [A-Z][a-z]{2} \d{4}$/;
 
 // Each figure is a <dt> label followed by its <dd> value.
@@ -26,11 +26,11 @@ test.beforeEach(async ({ page }) => {
 test("shows the balance now and the period's figures", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
   await expect(page.getByText("Main Account")).toBeVisible();
-  await expect(figure(page, "Available balance now")).toHaveText(WITH_CENTS);
-  await expect(figure(page, "Current balance now")).toHaveText(WITH_CENTS);
+  await expect(figure(page, "Available balance now")).toHaveText(MONEY);
+  await expect(figure(page, "Current balance now")).toHaveText(MONEY);
 
   for (const label of ["Money in", "Money out", "Average per day"]) {
-    await expect(figure(page, label)).toHaveText(WHOLE_RANDS);
+    await expect(figure(page, label)).toHaveText(ROUNDED_MONEY);
   }
   await expect(figure(page, "Payments")).toHaveText(/^\d+$/);
   // The default period is at most a month, so the chart goes day by day.
@@ -50,7 +50,7 @@ test("shows the chart's points as a table", async ({ page }) => {
   expect(await rows.count()).toBeGreaterThan(7);
   const first = rows.nth(1);
   await expect(first.getByRole("rowheader")).toHaveText(DATE);
-  await expect(first.getByRole("cell")).toHaveText(WHOLE_RANDS);
+  await expect(first.getByRole("cell")).toHaveText(ROUNDED_MONEY);
 
   await page.getByRole("button", { name: "View as chart" }).click();
   await expect(chart(page)).toBeVisible();
@@ -65,7 +65,7 @@ test("changing the period updates the URL, figures and chart", async ({
   await page.getByRole("button", { name: "Last 3 months" }).click();
   await expect(page).toHaveURL("/overview?range=last-3-months");
   await expect(trendHeading(page)).toHaveText("Spending by week");
-  await expect(figure(page, "Money out")).toHaveText(WHOLE_RANDS);
+  await expect(figure(page, "Money out")).toHaveText(ROUNDED_MONEY);
 
   await page.getByRole("button", { name: "Last 12 months" }).click();
   await expect(page).toHaveURL("/overview?range=last-12-months");
