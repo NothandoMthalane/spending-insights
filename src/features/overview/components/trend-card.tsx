@@ -1,30 +1,14 @@
 import { lazy, Suspense } from "react";
-import type { Granularity } from "@/__generated__/graphql";
 import { Alert } from "@/design-system/ui/alert";
 import { Button } from "@/design-system/ui/button";
 import { Card } from "@/design-system/ui/card";
 import { Skeleton } from "@/design-system/ui/skeleton";
-import { TREND_TITLES, type TrendRow } from "../utils/trend";
+import type { TrendState, TrendView } from "../types";
 import { TrendTable } from "./trend-table";
 
 // Recharts is the heaviest thing on the page, so it loads in its own chunk
 // once there is data to draw.
 const TrendChart = lazy(() => import("./trend-chart"));
-
-export type TrendView = "chart" | "table";
-
-export type TrendState =
-  | { status: "loading" }
-  | { status: "error"; onRetry: () => void }
-  | { status: "bad-period" }
-  | { status: "empty"; granularity: Granularity }
-  | {
-      status: "ready";
-      granularity: Granularity;
-      rows: TrendRow[];
-      summary: string;
-      refreshing: boolean;
-    };
 
 const HEADING_ID = "spending-trend-heading";
 const TABLE_ID = "spending-trend-table";
@@ -75,8 +59,8 @@ function Body({ state, view }: { state: TrendState; view: TrendView }) {
       return view === "table" ? (
         <TrendTable
           id={TABLE_ID}
-          caption={TREND_TITLES[state.granularity]}
-          granularity={state.granularity}
+          caption={state.title}
+          column={state.column}
           rows={state.rows}
         />
       ) : (
@@ -101,7 +85,9 @@ export function TrendCard({
   const loading = state.status === "loading";
   const busy = loading || (state.status === "ready" && state.refreshing);
   const title =
-    "granularity" in state ? TREND_TITLES[state.granularity] : FALLBACK_TITLE;
+    state.status === "ready" || state.status === "empty"
+      ? state.title
+      : FALLBACK_TITLE;
 
   return (
     <Card>

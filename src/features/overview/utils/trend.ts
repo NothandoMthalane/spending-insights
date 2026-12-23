@@ -7,31 +7,24 @@ import {
   lastDayOfMonth,
 } from "@/utils/dates";
 import { formatMoneyRounded } from "@/utils/money";
+import type { Trend, TrendResult, TrendRow, TrendState } from "../types";
+import { isBadPeriodError } from "./is-bad-period-error";
 
-type TrendPoint = { from: string; to: string; spent: { amountCents: number } };
-
-export type TrendRow = {
-  from: string;
-  to: string;
-  // Short, because the chart's title and dates give the rest.
-  axisLabel: string;
-  label: string;
-  spentCents: number;
-};
-
-export const TREND_TITLES: Record<Granularity, string> = {
+export const TREND_TITLES = {
   DAY: "Spending by day",
   WEEK: "Spending by week",
   MONTH: "Spending by month",
 };
 
+const COLUMNS = { DAY: "Date", WEEK: "Week", MONTH: "Month" };
+
 const day = (date: string) => String(Number(date.slice(8, 10)));
 
-const AXIS_LABEL: Record<Granularity, (from: string) => string> = {
-  DAY: day,
-  WEEK: (from) => `${day(from)} ${formatShortMonth(from.slice(0, 7))}`,
-  MONTH: (from) => formatShortMonth(from.slice(0, 7)),
-};
+function formatAxisLabel(granularity: Granularity, from: string) {
+  if (granularity === "DAY") return day(from);
+  const month = formatShortMonth(from.slice(0, 7));
+  return granularity === "WEEK" ? `${day(from)} ${month}` : month;
+}
 
 // The first and last buckets can be cut to the period's edges, so a month
 // is named only when the bucket covers all of it.
@@ -47,12 +40,12 @@ function formatBucket(granularity: Granularity, from: string, to: string) {
 
 export function buildTrendRows(
   granularity: Granularity,
-  points: TrendPoint[],
+  points: Trend["points"],
 ): TrendRow[] {
   return points.map(({ from, to, spent }) => ({
     from,
     to,
-    axisLabel: AXIS_LABEL[granularity](from),
+    axisLabel: formatAxisLabel(granularity, from),
     label: formatBucket(granularity, from, to),
     spentCents: spent.amountCents,
   }));
@@ -68,4 +61,32 @@ export function buildTrendSummary(
     row.spentCents > top.spentCents ? row : top,
   );
   return `${TREND_TITLES[granularity]}, ${dates}. Highest: ${highest.label}, ${formatMoneyRounded(highest.spentCents)}.`;
+}
+
+export function buildTrendState({
+  trend,
+  refreshing,
+  error,
+  retry,
+}: TrendResult): TrendState {
+  if (error) {
+    return isBadPeriodError(error)
+      ? { status: "bad-period" }
+      : { status: "error", onRetry: retry };
+  }
+  if (!trend) return { status: "loading" };
+  const { granularity } = trend;
+  const title = TREND_TITLES[granularity];
+  const rows = buildTrendRows(granularity, trend.points);
+  if (rows.every((row) => row.spentCents === 0)) {
+    return { status: "empty", title };
+  }
+  return {
+    status: "ready",
+    title,
+    column: COLUMNS[granularity],
+    rows,
+    summary: buildTrendSummary(granularity, rows),
+    refreshing,
+  };
 }

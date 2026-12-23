@@ -2,25 +2,24 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
 import type { Granularity } from "@/__generated__/graphql";
 import { addDays, addMonths, lastDayOfMonth } from "@/utils/dates";
-import { buildTrendRows, buildTrendSummary } from "../utils/trend";
-import { TrendCard, type TrendState, type TrendView } from "./trend-card";
+import type { Trend, TrendState, TrendView } from "../types";
+import { buildTrendState } from "../utils/trend";
+import { TrendCard } from "./trend-card";
 
 const PHONE = { viewport: { value: "360px-740px" } };
-
-type Point = { from: string; to: string; spent: { amountCents: number } };
 
 const DAILY_CENTS = [
   2668745, 90995, 212580, 29825, 60895, 81350, 25860, 84940, 145665, 19910,
   75709, 116355, 65945, 228218, 86340, 2700, 119885,
 ];
 
-const DAYS: Point[] = DAILY_CENTS.map((amountCents, index) => {
+const DAYS: Trend["points"] = DAILY_CENTS.map((amountCents, index) => {
   const date = addDays("2026-12-01", index);
   return { from: date, to: date, spent: { amountCents } };
 });
 
 // Last 3 months: 1 Sep to 30 Nov 2026, Monday weeks cut to the edges.
-const WEEKS: Point[] = Array.from({ length: 14 }, (_, index) => {
+const WEEKS: Trend["points"] = Array.from({ length: 14 }, (_, index) => {
   const from = index === 0 ? "2026-09-01" : addDays("2026-08-31", index * 7);
   const to = index === 13 ? "2026-11-30" : addDays("2026-08-31", index * 7 + 6);
   return {
@@ -35,7 +34,7 @@ const MONTH_CENTS = [
   4819000, 4884000, 5011000, 4925000,
 ];
 // Last 12 months: December 2025 to November 2026.
-const MONTHS: Point[] = MONTH_CENTS.map((amountCents, index) => {
+const MONTHS: Trend["points"] = MONTH_CENTS.map((amountCents, index) => {
   const month = addMonths("2025-12", index);
   return {
     from: `${month}-01`,
@@ -44,15 +43,12 @@ const MONTHS: Point[] = MONTH_CENTS.map((amountCents, index) => {
   };
 });
 
-function ready(granularity: Granularity, points: Point[]): TrendState {
-  const rows = buildTrendRows(granularity, points);
-  return {
-    status: "ready",
-    granularity,
-    rows,
-    summary: buildTrendSummary(granularity, rows),
+function ready(granularity: Granularity, points: Trend["points"]): TrendState {
+  return buildTrendState({
+    trend: { granularity, points },
     refreshing: false,
-  };
+    retry: () => {},
+  });
 }
 
 // The card is presentational; the toggle's state lives in the module, so the
@@ -97,7 +93,7 @@ export const TableView: Story = {
 
 export const Empty: Story = {
   name: "Empty (no payments)",
-  args: { state: { status: "empty", granularity: "DAY" } },
+  args: { state: { status: "empty", title: "Spending by day" } },
 };
 
 export const Loading: Story = { args: { state: { status: "loading" } } };

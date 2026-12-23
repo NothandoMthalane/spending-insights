@@ -3,44 +3,14 @@
 import { Suspense, useState, type ReactNode } from "react";
 import { BalanceHeader } from "./components/balance-header";
 import { SpendingFigures } from "./components/spending-figures";
-import {
-  TrendCard,
-  type TrendState,
-  type TrendView,
-} from "./components/trend-card";
+import { TrendCard } from "./components/trend-card";
 import { useAccountBalance } from "./hooks/use-account-balance";
 import { useSpendingSummary } from "./hooks/use-spending-summary";
 import { useSpendingTrend } from "./hooks/use-spending-trend";
+import type { TrendView } from "./types";
 import { buildBalanceState } from "./utils/balance";
 import { buildFiguresState } from "./utils/figures";
-import { isBadPeriodError } from "./utils/is-bad-period-error";
-import { buildTrendRows, buildTrendSummary } from "./utils/trend";
-
-function pickTrendState({
-  trend,
-  refreshing,
-  error,
-  retry,
-}: ReturnType<typeof useSpendingTrend>): TrendState {
-  if (error) {
-    return isBadPeriodError(error)
-      ? { status: "bad-period" }
-      : { status: "error", onRetry: retry };
-  }
-  if (!trend) return { status: "loading" };
-  const { granularity } = trend;
-  const rows = buildTrendRows(granularity, trend.points);
-  if (rows.every((row) => row.spentCents === 0)) {
-    return { status: "empty", granularity };
-  }
-  return {
-    status: "ready",
-    granularity,
-    rows,
-    summary: buildTrendSummary(granularity, rows),
-    refreshing,
-  };
-}
+import { buildTrendState } from "./utils/trend";
 
 // The figures and the trend each run their own query, so one failing never
 // blanks the other.
@@ -52,7 +22,7 @@ function PeriodSections({
   onToggleView: () => void;
 }) {
   const figures = buildFiguresState(useSpendingSummary());
-  const trend = pickTrendState(useSpendingTrend());
+  const trend = buildTrendState(useSpendingTrend());
 
   return (
     <>

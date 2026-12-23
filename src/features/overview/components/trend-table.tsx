@@ -1,22 +1,15 @@
-import type { Granularity } from "@/__generated__/graphql";
 import { formatMoneyRounded } from "@/utils/money";
-import type { TrendRow } from "../utils/trend";
-
-const COLUMN: Record<Granularity, string> = {
-  DAY: "Date",
-  WEEK: "Week",
-  MONTH: "Month",
-};
+import type { TrendRow } from "../types";
 
 export function TrendTable({
   id,
   caption,
-  granularity,
+  column,
   rows,
 }: {
   id: string;
   caption: string;
-  granularity: Granularity;
+  column: string;
   rows: TrendRow[];
 }) {
   return (
@@ -25,7 +18,7 @@ export function TrendTable({
       <thead>
         <tr className="border-b border-line text-muted">
           <th scope="col" className="py-2 text-left font-medium">
-            {COLUMN[granularity]}
+            {column}
           </th>
           <th scope="col" className="py-2 text-right font-medium">
             Spent
