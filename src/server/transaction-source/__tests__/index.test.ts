@@ -121,7 +121,6 @@ describe("demo scenarios", () => {
     await expect(
       source.listTransactions(SERVICE_PROBLEM, params),
     ).rejects.toMatchObject({ code: "SERVICE_UNAVAILABLE" });
-    // A retry fails the same way, so the error state stays on screen.
     await expect(
       source.listTransactions(SERVICE_PROBLEM, params),
     ).rejects.toMatchObject({ code: "SERVICE_UNAVAILABLE" });

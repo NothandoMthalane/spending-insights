@@ -9,7 +9,6 @@ const SLOW_CONNECTION = "cus_3HdT6jZuQa";
 const OVERDRAWN = "cus_Wy5cN7rBhe";
 
 const NOW = new Date("2026-12-21T12:00:00+02:00");
-// Late enough that every month from March 2025 to February 2027 is complete.
 const LATER = new Date("2027-03-05T15:00:00+02:00");
 
 const dateOf = (tx: Transaction) => tx.occurredAt.slice(0, 10);
@@ -24,7 +23,6 @@ describe("historyStart", () => {
 });
 
 describe("transaction status", () => {
-  // The sample customer has card purchases on 17 and 18 Dec still pending.
   const ledger = buildLedger(SAMPLE, new Date("2026-12-18T18:00:00+02:00"));
   const yesterday = "2026-12-17";
 

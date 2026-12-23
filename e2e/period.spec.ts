@@ -13,8 +13,6 @@ test.beforeEach(async ({ page }) => {
   await expect(monthBar(page).getByRole("button")).toHaveCount(12);
 });
 
-// The guest's data moves with today's date, so the journeys pick months by
-// position in the bar rather than by name.
 test("choosing a month puts it in the URL and survives a refresh", async ({
   page,
 }) => {
@@ -74,7 +72,6 @@ test("a malformed period in the URL falls back to the default", async ({
 
 test("a period outside the data offers a reset", async ({ page }) => {
   await page.goto("/overview?month=2000-01");
-  // Next.js's route announcer is an empty alert too.
   const alert = page
     .getByRole("alert")
     .filter({ hasText: "There's no data for this period" });

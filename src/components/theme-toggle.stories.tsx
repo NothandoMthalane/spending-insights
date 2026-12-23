@@ -2,8 +2,6 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { ThemeProvider } from "./theme-provider";
 import { ThemeToggle } from "./theme-toggle";
 
-// The toolbar theme switch and this toggle both set data-theme on <html>,
-// so whichever was used last wins.
 const meta = {
   title: "Components/ThemeToggle",
   component: ThemeToggle,

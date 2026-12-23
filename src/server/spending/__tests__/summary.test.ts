@@ -146,7 +146,6 @@ describe("average daily spend", () => {
       buildTransaction("2026-11-03", 5),
     ]);
 
-    // 1 005 / 30 = 33.5 → 34; 1 000 / 30 = 33.33 → 33.
     const halfUp = await getSpendingSummary(
       source,
       CUSTOMER,

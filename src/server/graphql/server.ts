@@ -9,8 +9,6 @@ import { readCustomerId, type GraphQLContext } from "./context";
 import { resolvers } from "./resolvers";
 import { typeDefs } from "./type-defs";
 
-// The deepest planned query, transactions → edges → node → category → name,
-// is five levels.
 const MAX_DEPTH = 6;
 
 export const GRAPHQL_ENDPOINT = "/api/graphql";
@@ -20,13 +18,9 @@ type ServerOptions = {
   now?: () => Date;
   logger?: Logger;
   maxDepth?: number;
-  // Introspection and GraphiQL, both off in production.
   devTools?: boolean;
 };
 
-// True for errors we raised on purpose (UNAUTHENTICATED, BAD_USER_INPUT) and
-// for graphql-js validation errors. Anything else came from a bug or a failing
-// dependency.
 function isIntendedError(error: unknown): boolean {
   if (!(error instanceof GraphQLError)) return false;
   return error.originalError == null || isIntendedError(error.originalError);
@@ -57,11 +51,8 @@ export function createGraphQLServer({
     logging: logger,
     graphiql: devTools,
     landingPage: false,
-    // The browser only calls its own origin, so no cross-origin access.
     cors: false,
     maskedErrors: {
-      // Yoga logs the original error before returning this one. The message
-      // and stack never reach the client, in any environment.
       maskError: (error, message) => {
         if (isIntendedError(error)) return error as GraphQLError;
         return new GraphQLError(message, {

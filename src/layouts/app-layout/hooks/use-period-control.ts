@@ -19,8 +19,6 @@ export function usePeriodControl() {
     { variables: selection ? { period: selection } : {} },
   );
 
-  // The URL is the state: pushing a new one re-renders with new variables, and
-  // Back, refresh and shared links all land on the same period.
   const select = (next: PeriodSelection | null) => {
     router.push(`${pathname}${buildPeriodSearch(searchParams, next)}`, {
       scroll: false,
@@ -29,8 +27,6 @@ export function usePeriodControl() {
 
   return {
     selection,
-    // Keeps the bar on screen while the next period loads, rather than
-    // flashing back to the skeleton on every click.
     data: data ?? previousData,
     loading,
     error,
