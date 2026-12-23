@@ -13,7 +13,6 @@ import { createGraphQLServer } from "../server";
 vi.stubEnv("SESSION_SECRET", "test-secret-test-secret-test-secret");
 
 const SAMPLE = "cus_7Kq2mX9pLt";
-// 17 Dec 2026, mid-morning in Johannesburg.
 const NOW = new Date("2026-12-17T08:00:00Z");
 
 type Setup = {
@@ -70,7 +69,6 @@ describe("sessions", () => {
       cookie: null,
     });
 
-    // Rejected before execution, so there is no data field at all.
     expect(body.data).toBeUndefined();
     expect(codesOf(body)).toEqual(["UNAUTHENTICATED"]);
   });
@@ -291,8 +289,6 @@ describe("spending", () => {
     }
   }`;
 
-  // The real account, with a fixed list of transactions on the default
-  // period (1 to 17 December) and its comparison (1 to 17 November).
   function fixedSource(): TransactionSource {
     const base = createTransactionSource({
       now: () => NOW,
@@ -380,7 +376,6 @@ describe("spending", () => {
     expect(body.data.spendingSummary).toEqual({
       totalSpent: { amountCents: 12_500, currency: "ZAR" },
       totalIncome: { amountCents: 1_000_000 },
-      // 12 500 / 17 days = 735.29, rounded to the nearest cent.
       averageDailySpend: { amountCents: 735 },
       paymentCount: 2,
       previousTotal: { amountCents: 10_000 },

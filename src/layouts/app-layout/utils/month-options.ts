@@ -9,9 +9,6 @@ export type MonthOption = {
   disabled: boolean;
 };
 
-// The bar ends at the last month with data, so it never shows a future month.
-// Months before the data starts stay in the bar, disabled, so its length and
-// position don't shift between customers.
 export function buildMonthOptions(availableRange: {
   from: string;
   to: string;

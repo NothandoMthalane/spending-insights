@@ -35,8 +35,6 @@ describe("Alert", () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
-  // jsdom does not turn Enter into a click, so this checks what makes the
-  // browser do it: a focusable native button, not a div with a handler.
   it("retry button is operable by keyboard (Enter)", () => {
     render(<Alert title="Could not load" onRetry={() => {}} />);
     const button = screen.getByRole("button", { name: "Try again" });

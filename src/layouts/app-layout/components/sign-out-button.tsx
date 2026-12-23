@@ -1,8 +1,6 @@
 import { LogOut } from "lucide-react";
 import { cn } from "@/utils/cn";
 
-// A plain form post, so sign out works before the page has hydrated and the
-// route can clear the httpOnly cookie that client code can't touch.
 export function SignOutButton({
   showLabel = false,
   className,

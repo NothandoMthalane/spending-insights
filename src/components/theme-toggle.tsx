@@ -18,8 +18,6 @@ export function ThemeToggle({
   className?: string;
 }) {
   const { resolvedTheme, setTheme } = useTheme();
-  // false on the server and during hydration, true afterwards, so the first
-  // client render matches the server markup.
   const mounted = useSyncExternalStore(
     noopSubscribe,
     () => true,
@@ -37,7 +35,6 @@ export function ThemeToggle({
     );
   }
 
-  // An unknown value (e.g. junk in storage) counts as the device setting.
   const isDark =
     resolvedTheme === "light" || resolvedTheme === "dark"
       ? resolvedTheme === "dark"
