@@ -1,22 +1,32 @@
 import { useQuery } from "@apollo/client/react";
 import { useSearchParams } from "next/navigation";
 import {
+  MainInsightDocument,
   SpendingSummaryDocument,
   SpendingTrendDocument,
 } from "@/__generated__/graphql";
 import { parsePeriodParams } from "@/utils/period-params";
-import type { SummaryResult, TrendResult } from "../types";
+import type { InsightResult, SummaryResult, TrendResult } from "../types";
 
 export function usePeriodSpending(): {
+  insight: InsightResult;
   summary: SummaryResult;
   trend: TrendResult;
 } {
   const selection = parsePeriodParams(useSearchParams());
   const variables = selection ? { period: selection } : {};
+  const insight = useQuery(MainInsightDocument, { variables });
   const summary = useQuery(SpendingSummaryDocument, { variables });
   const trend = useQuery(SpendingTrendDocument, { variables });
 
   return {
+    insight: {
+      insight: insight.data ?? insight.previousData,
+      period: selection,
+      refreshing: insight.loading,
+      error: insight.error,
+      retry: () => void insight.refetch().catch(() => {}),
+    },
     summary: {
       summary: (summary.data ?? summary.previousData)?.spendingSummary,
       refreshing: summary.loading,

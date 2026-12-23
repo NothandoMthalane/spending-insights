@@ -4,12 +4,14 @@ import { useQuery } from "@apollo/client/react";
 import { Suspense, useState, type ReactNode } from "react";
 import { AccountBalanceDocument } from "@/__generated__/graphql";
 import { BalanceHeader } from "./components/balance-header";
+import { MainInsightCard } from "./components/main-insight-card";
 import { SpendingFigures } from "./components/spending-figures";
 import { TrendCard } from "./components/trend-card";
 import { usePeriodSpending } from "./hooks/use-period-spending";
 import type { BalanceResult, TrendView } from "./types";
 import { buildBalanceState } from "./utils/balance";
 import { buildFiguresState } from "./utils/figures";
+import { buildInsightState } from "./utils/main-insight";
 import { buildTrendState } from "./utils/trend";
 
 function useAccountBalance(): BalanceResult {
@@ -28,10 +30,11 @@ function PeriodSections({
   view: TrendView;
   onToggleView: () => void;
 }) {
-  const { summary, trend } = usePeriodSpending();
+  const { insight, summary, trend } = usePeriodSpending();
 
   return (
     <>
+      <MainInsightCard state={buildInsightState(insight)} />
       <SpendingFigures state={buildFiguresState(summary)} />
       <TrendCard
         state={buildTrendState(trend)}
@@ -58,6 +61,7 @@ export function OverviewModule({
       <Suspense
         fallback={
           <>
+            <MainInsightCard state={{ status: "loading" }} />
             <SpendingFigures state={{ status: "loading" }} />
             <TrendCard
               state={{ status: "loading" }}

@@ -27,7 +27,7 @@ test("the menu works by keyboard", async ({ page, browserName }) => {
       : "Tab";
   const target = mainMenu(page).getByRole("link", { name: "Insights" });
 
-  for (let presses = 0; presses < 20; presses++) {
+  for (let presses = 0; presses < 40; presses++) {
     await page.keyboard.press(tab);
     if (await target.evaluate((el) => el === document.activeElement)) break;
   }
