@@ -40,7 +40,6 @@ export type Account = {
   availableRange: DateRange;
 };
 
-// Calendar dates in Johannesburg, both ends included.
 export type DateRange = { from: string; to: string };
 
 export type ListTransactionsParams = {
@@ -55,8 +54,6 @@ export type TransactionPage = {
   hasNextPage: boolean;
 };
 
-// The bank's API as the app sees it: newest first, one page at a time.
-// Sorting, search and filters belong to the spending service, not here.
 export interface TransactionSource {
   getCustomer(customerId: string): Promise<Customer>;
   getAccount(customerId: string): Promise<Account>;

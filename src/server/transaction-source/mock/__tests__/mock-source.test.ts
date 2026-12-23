@@ -31,7 +31,6 @@ describe("getCustomer", () => {
 
 describe("getAccount", () => {
   it("returns the stored current balance, with pending payments in the available balance", async () => {
-    // On 17 Dec the sample customer has R4,636.01 of card purchases pending.
     const account = await createMockSource(
       () => new Date("2026-12-17T16:09:00+02:00"),
     ).getAccount(SAMPLE);
