@@ -5,6 +5,8 @@ export const typeDefs = /* GraphQL */ `
   scalar Date
   "A calendar month, as YYYY-MM."
   scalar YearMonth
+  "An ISO 8601 date and time."
+  scalar DateTime
 
   "Money as integer cents, never floats."
   type Money {
@@ -153,6 +155,87 @@ export const typeDefs = /* GraphQL */ `
     biggestFalls: [CategoryChange!]
   }
 
+  enum TransactionDirection {
+    DEBIT
+    CREDIT
+  }
+
+  enum TransactionType {
+    CARD_PURCHASE
+    DEBIT_ORDER
+    TRANSFER
+    FEE
+    SALARY
+  }
+
+  "Declined means the money never moved. The only reason is insufficient funds."
+  enum TransactionStatus {
+    COMPLETED
+    PENDING
+    DECLINED
+  }
+
+  type Transaction {
+    id: ID!
+    type: TransactionType!
+    accountName: String!
+    occurredAt: DateTime!
+    "Null while the transaction is pending."
+    postedOn: Date
+    merchant: String!
+    description: String!
+    longDescription: String!
+    category: Category!
+    amount: Money!
+    direction: TransactionDirection!
+    status: TransactionStatus!
+  }
+
+  input TransactionFilter {
+    "Matches part of the merchant name, ignoring case."
+    search: String
+    categoryId: ID
+    direction: TransactionDirection
+  }
+
+  enum TransactionSortField {
+    DATE
+    AMOUNT
+  }
+
+  enum SortDirection {
+    ASC
+    DESC
+  }
+
+  input TransactionSort {
+    field: TransactionSortField!
+    direction: SortDirection!
+  }
+
+  type PageInfo {
+    startCursor: String
+    endCursor: String
+    hasNextPage: Boolean!
+    hasPreviousPage: Boolean!
+  }
+
+  type TransactionEdge {
+    cursor: String!
+    node: Transaction!
+  }
+
+  "Declined transactions are listed but never added to the totals."
+  type TransactionConnection {
+    edges: [TransactionEdge!]!
+    pageInfo: PageInfo!
+    "Every match, not just this page."
+    totalCount: Int!
+    "Across every match."
+    totalSpent: Money!
+    totalIncome: Money!
+  }
+
   "Leave out period to get the default."
   type Query {
     me: Customer!
@@ -161,5 +244,20 @@ export const typeDefs = /* GraphQL */ `
     spendingSummary(period: PeriodInput): SpendingSummary!
     spendingTrend(period: PeriodInput): SpendingTrend!
     spendingInsights(period: PeriodInput): SpendingInsights!
+    "Null when the transaction doesn't exist for this customer."
+    transaction(id: ID!): Transaction
+    """
+    Newest first unless sorted. Ties break on ID so paging is stable.
+    A page holds 25 by default and at most 100.
+    """
+    transactions(
+      period: PeriodInput
+      filter: TransactionFilter
+      sort: TransactionSort
+      first: Int
+      after: String
+      last: Int
+      before: String
+    ): TransactionConnection!
   }
 `;

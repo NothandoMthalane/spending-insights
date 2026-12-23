@@ -573,3 +573,202 @@ describe("spending", () => {
     );
   });
 });
+
+describe("transactions", () => {
+  const OTHER = "cus_Pm9sL2fGkx";
+  const PERIOD = { month: "2026-12" };
+
+  const TRANSACTIONS_QUERY = `query (
+    $period: PeriodInput
+    $filter: TransactionFilter
+    $sort: TransactionSort
+    $first: Int
+    $after: String
+    $last: Int
+    $before: String
+  ) {
+    transactions(
+      period: $period
+      filter: $filter
+      sort: $sort
+      first: $first
+      after: $after
+      last: $last
+      before: $before
+    ) {
+      edges {
+        cursor
+        node {
+          id
+          occurredAt
+          accountName
+          merchant
+          status
+          direction
+          category { id name }
+          amount { amountCents currency }
+        }
+      }
+      pageInfo { startCursor endCursor hasNextPage hasPreviousPage }
+      totalCount
+      totalSpent { amountCents currency }
+      totalIncome { amountCents }
+    }
+  }`;
+
+  it("requires a session", async () => {
+    const { body } = await setup().query(TRANSACTIONS_QUERY, { cookie: null });
+
+    expect(codesOf(body)).toEqual(["UNAUTHENTICATED"]);
+  });
+
+  it("returns a page of 25 newest first, with totals over every match", async () => {
+    const { body } = await setup().query(TRANSACTIONS_QUERY, {
+      variables: { period: PERIOD },
+    });
+
+    const { edges, pageInfo, totalCount, totalSpent } = body.data.transactions;
+    const dates = edges.map(
+      (edge: { node: { occurredAt: string } }) => edge.node.occurredAt,
+    );
+    expect(edges).toHaveLength(25);
+    expect(dates).toEqual([...dates].sort().reverse());
+    expect(edges[0].node.amount.currency).toBe("ZAR");
+    expect(edges[0].node.category.name).toEqual(expect.any(String));
+    expect(edges[0].node.accountName).toBe("Main Account");
+    expect(edges[0].cursor).toBe(pageInfo.startCursor);
+    expect(totalCount).toBeGreaterThan(25);
+    expect(pageInfo.hasNextPage).toBe(true);
+    expect(totalSpent.amountCents).toBeGreaterThan(0);
+  });
+
+  it("matches the summary's totals for the same period", async () => {
+    const { body } = await setup().query(
+      `query ($period: PeriodInput) {
+        spendingSummary(period: $period) {
+          totalSpent { amountCents }
+          totalIncome { amountCents }
+        }
+        transactions(period: $period) {
+          totalSpent { amountCents }
+          totalIncome { amountCents }
+        }
+      }`,
+      { variables: { period: PERIOD } },
+    );
+
+    expect(body.data.transactions.totalSpent).toEqual(
+      body.data.spendingSummary.totalSpent,
+    );
+    expect(body.data.transactions.totalIncome).toEqual(
+      body.data.spendingSummary.totalIncome,
+    );
+  });
+
+  it("pages on with the end cursor", async () => {
+    const { query } = setup();
+    const first = await query(TRANSACTIONS_QUERY, {
+      variables: { period: PERIOD, first: 10 },
+    });
+    const second = await query(TRANSACTIONS_QUERY, {
+      variables: {
+        period: PERIOD,
+        first: 10,
+        after: first.body.data.transactions.pageInfo.endCursor,
+      },
+    });
+
+    const ids = [first, second].flatMap(({ body }) =>
+      body.data.transactions.edges.map(
+        (edge: { node: { id: string } }) => edge.node.id,
+      ),
+    );
+    expect(ids).toHaveLength(20);
+    expect(new Set(ids).size).toBe(20);
+    expect(second.body.data.transactions.pageInfo.hasPreviousPage).toBe(true);
+  });
+
+  it("filters and sorts", async () => {
+    const { body } = await setup().query(TRANSACTIONS_QUERY, {
+      variables: {
+        period: PERIOD,
+        filter: { direction: "CREDIT" },
+        sort: { field: "AMOUNT", direction: "ASC" },
+      },
+    });
+
+    const { edges, totalSpent } = body.data.transactions;
+    const amounts = edges.map(
+      (edge: { node: { amount: { amountCents: number } } }) =>
+        edge.node.amount.amountCents,
+    );
+    expect(edges.length).toBeGreaterThan(0);
+    expect(amounts).toEqual([...amounts].sort((a, b) => a - b));
+    expect(
+      edges.every(
+        (edge: { node: { direction: string } }) =>
+          edge.node.direction === "CREDIT",
+      ),
+    ).toBe(true);
+    expect(totalSpent.amountCents).toBe(0);
+  });
+
+  it.each([
+    { after: "bm90LWEtY3Vyc29y" },
+    { before: "!!!" },
+    { first: 0 },
+    { first: 5, last: 5 },
+  ])("rejects bad paging input %o", async (variables) => {
+    const { body } = await setup().query(TRANSACTIONS_QUERY, {
+      variables: { period: PERIOD, ...variables },
+    });
+
+    expect(codesOf(body)).toEqual(["BAD_USER_INPUT"]);
+  });
+
+  it("rejects a period outside the data", async () => {
+    const { body } = await setup().query(TRANSACTIONS_QUERY, {
+      variables: { period: { month: "2020-01" } },
+    });
+
+    expect(codesOf(body)).toEqual(["BAD_USER_INPUT"]);
+  });
+
+  it("returns a transaction by ID, and null for another customer's", async () => {
+    const { query } = setup();
+    const list = await query(TRANSACTIONS_QUERY, {
+      variables: { period: PERIOD, first: 1 },
+    });
+    const { id } = list.body.data.transactions.edges[0].node;
+    const document = `query ($id: ID!) { transaction(id: $id) { id merchant } }`;
+
+    const own = await query(document, { variables: { id } });
+    const other = await query(document, {
+      variables: { id },
+      customerId: OTHER,
+    });
+    const missing = await query(document, { variables: { id: "tx_missing" } });
+
+    expect(own.body.data.transaction.id).toBe(id);
+    expect(other.body.data.transaction).toBeNull();
+    expect(missing.body.data.transaction).toBeNull();
+  });
+
+  it("never lists another customer's transactions", async () => {
+    const { query } = setup();
+    const own = await query(TRANSACTIONS_QUERY, {
+      variables: { period: PERIOD, first: 100 },
+    });
+    const other = await query(TRANSACTIONS_QUERY, {
+      variables: { period: PERIOD, first: 100 },
+      customerId: OTHER,
+    });
+
+    const idsOf = ({ body }: typeof own) =>
+      body.data.transactions.edges.map(
+        (edge: { node: { id: string } }) => edge.node.id,
+      );
+    const ownIds = new Set(idsOf(own));
+    expect(idsOf(other).some((id: string) => ownIds.has(id))).toBe(false);
+  });
+});

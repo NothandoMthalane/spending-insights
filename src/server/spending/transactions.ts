@@ -10,12 +10,12 @@ const PAGE_SIZE = 100;
 
 export type CountedTransaction = Transaction & { date: string };
 
-export async function listCountedTransactions(
+export async function listTransactionsInRange(
   source: TransactionSource,
   customerId: string,
   range: DateRange,
 ): Promise<CountedTransaction[]> {
-  const counted: CountedTransaction[] = [];
+  const listed: CountedTransaction[] = [];
   let after: string | undefined;
 
   while (true) {
@@ -27,21 +27,26 @@ export async function listCountedTransactions(
 
     for (const transaction of page.items) {
       const date = toJohannesburgDate(new Date(transaction.occurredAt));
-      if (
-        transaction.status !== "DECLINED" &&
-        date >= range.from &&
-        date <= range.to
-      ) {
-        counted.push({ ...transaction, date });
+      if (date >= range.from && date <= range.to) {
+        listed.push({ ...transaction, date });
       }
     }
 
-    if (!page.hasNextPage) return counted;
+    if (!page.hasNextPage) return listed;
     if (page.endCursor === null) {
       throw new Error("Transaction page has more items but no end cursor");
     }
     after = page.endCursor;
   }
+}
+
+export async function listCountedTransactions(
+  source: TransactionSource,
+  customerId: string,
+  range: DateRange,
+): Promise<CountedTransaction[]> {
+  const listed = await listTransactionsInRange(source, customerId, range);
+  return listed.filter((transaction) => transaction.status !== "DECLINED");
 }
 
 export const isSpending = (transaction: Transaction) =>

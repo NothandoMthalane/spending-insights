@@ -10,17 +10,29 @@ import {
   getSpendingSummary,
   type SpendingSummary,
 } from "@/server/spending/summary";
+import {
+  encodeCursor,
+  getTransactionList,
+  type TransactionFilter,
+  type TransactionSort,
+} from "@/server/spending/transaction-list";
 import { getSpendingTrend } from "@/server/spending/trend";
-import type { Account, Customer } from "@/server/transaction-source";
+import type {
+  Account,
+  Category,
+  Customer,
+  Transaction,
+} from "@/server/transaction-source";
 import { hasErrorCode } from "@/utils/errors";
 import { buildUnauthenticatedError, type GraphQLContext } from "./context";
-import { DateScalar, YearMonthScalar } from "./scalars";
+import { DateScalar, DateTimeScalar, YearMonthScalar } from "./scalars";
 
 function mapError(error: unknown): never {
   if (
     hasErrorCode(error, "INVALID_PERIOD") ||
     hasErrorCode(error, "PERIOD_OUT_OF_RANGE") ||
-    hasErrorCode(error, "INVALID_CURSOR")
+    hasErrorCode(error, "INVALID_CURSOR") ||
+    hasErrorCode(error, "INVALID_PAGE_SIZE")
   ) {
     throw new GraphQLError((error as Error).message, {
       extensions: { code: "BAD_USER_INPUT" },
@@ -40,6 +52,26 @@ const toMoney = (currency: Currency, amountCents: number) => ({
 });
 
 type PeriodArgs = { period?: PeriodInput | null };
+
+type TransactionsArgs = PeriodArgs & {
+  filter?: TransactionFilter | null;
+  sort?: TransactionSort | null;
+  first?: number | null;
+  after?: string | null;
+  last?: number | null;
+  before?: string | null;
+};
+
+const toTransactionNode = (
+  transaction: Transaction,
+  account: Account,
+  categories: Category[],
+) => ({
+  ...transaction,
+  accountName: account.name,
+  category: categories.find(({ id }) => id === transaction.categoryId),
+  amount: toMoney(account.currency, transaction.amountCents),
+});
 
 type SummaryParent = SpendingSummary & { currency: Currency };
 
@@ -66,6 +98,7 @@ async function readPeriod(args: PeriodArgs, context: GraphQLContext) {
 export const resolvers = {
   Date: DateScalar,
   YearMonth: YearMonthScalar,
+  DateTime: DateTimeScalar,
 
   Query: {
     me: (_parent: unknown, _args: unknown, context: GraphQLContext) =>
@@ -135,6 +168,70 @@ export const resolvers = {
           period,
         );
         return { ...insights, currency: account.currency };
+      } catch (error) {
+        return mapError(error);
+      }
+    },
+
+    transaction: async (
+      _parent: unknown,
+      args: { id: string },
+      context: GraphQLContext,
+    ) => {
+      try {
+        const [account, categories, transaction] = await Promise.all([
+          context.source.getAccount(context.customerId),
+          context.source.listCategories(),
+          context.source.getTransaction(context.customerId, args.id),
+        ]);
+        return (
+          transaction && toTransactionNode(transaction, account, categories)
+        );
+      } catch (error) {
+        return mapError(error);
+      }
+    },
+
+    transactions: async (
+      _parent: unknown,
+      args: TransactionsArgs,
+      context: GraphQLContext,
+    ) => {
+      try {
+        const { account, period } = await readPeriod(args, context);
+        const [categories, list] = await Promise.all([
+          context.source.listCategories(),
+          getTransactionList(context.source, context.customerId, {
+            range: period.range,
+            filter: {
+              search: args.filter?.search ?? undefined,
+              categoryId: args.filter?.categoryId ?? undefined,
+              direction: args.filter?.direction ?? undefined,
+            },
+            sort: args.sort ?? undefined,
+            page: {
+              first: args.first ?? undefined,
+              after: args.after ?? undefined,
+              last: args.last ?? undefined,
+              before: args.before ?? undefined,
+            },
+          }),
+        ]);
+        return {
+          edges: list.items.map((transaction) => ({
+            cursor: encodeCursor(transaction.id),
+            node: toTransactionNode(transaction, account, categories),
+          })),
+          pageInfo: {
+            startCursor: list.startCursor,
+            endCursor: list.endCursor,
+            hasNextPage: list.hasNextPage,
+            hasPreviousPage: list.hasPreviousPage,
+          },
+          totalCount: list.totalCount,
+          totalSpent: toMoney(account.currency, list.totalSpentCents),
+          totalIncome: toMoney(account.currency, list.totalIncomeCents),
+        };
       } catch (error) {
         return mapError(error);
       }
