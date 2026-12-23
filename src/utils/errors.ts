@@ -1,5 +1,6 @@
 export const ERROR_MESSAGES = {
   INVALID_CURSOR: "Invalid cursor",
+  INVALID_PAGE_SIZE: "Invalid page size",
   UNKNOWN_CUSTOMER: "Unknown customer",
   INVALID_PERIOD: "Invalid period",
   PERIOD_OUT_OF_RANGE: "Period is outside the available data",

@@ -34,3 +34,9 @@ export const YearMonthScalar = buildStringScalar(
   "YYYY-MM",
   isYearMonth,
 );
+
+export const DateTimeScalar = buildStringScalar(
+  "DateTime",
+  "an ISO 8601 date and time",
+  (value) => !Number.isNaN(Date.parse(value)),
+);

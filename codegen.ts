@@ -17,7 +17,7 @@ const config: CodegenConfig = {
       config: {
         // Every custom scalar must be mapped, so a new one can't become `any`.
         strictScalars: true,
-        scalars: { Date: "string", YearMonth: "string" },
+        scalars: { Date: "string", DateTime: "string", YearMonth: "string" },
         enumsAsTypes: true,
         useTypeImports: true,
       },
