@@ -5,7 +5,7 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/design-system/ui/chart";
-import { formatWholeRands } from "@/utils/money";
+import { formatMoneyRounded } from "@/utils/money";
 import type { TrendRow } from "../utils/trend";
 
 const CONFIG = {
@@ -14,7 +14,7 @@ const CONFIG = {
 
 // Recharts picks round tick values; rounding guards the money helper, which
 // only takes whole cents.
-const formatTick = (cents: number) => formatWholeRands(Math.round(cents));
+const formatTick = (cents: number) => formatMoneyRounded(Math.round(cents));
 
 // Loaded on its own (see TrendCard), so Recharts stays out of the page's
 // first download. The card around it carries the accessible summary and the
