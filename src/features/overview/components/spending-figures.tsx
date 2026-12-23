@@ -2,7 +2,7 @@ import { Alert } from "@/design-system/ui/alert";
 import { Card } from "@/design-system/ui/card";
 import { Skeleton } from "@/design-system/ui/skeleton";
 import { cn } from "@/utils/cn";
-import { formatWholeRands } from "@/utils/money";
+import { formatMoneyRounded } from "@/utils/money";
 
 export type Figures = {
   incomeCents: number;
@@ -26,16 +26,16 @@ function buildFigures(figures: Figures | null): Figure[] {
   return [
     {
       label: "Money in",
-      value: figures && formatWholeRands(figures.incomeCents),
+      value: figures && formatMoneyRounded(figures.incomeCents),
       className: "text-down",
     },
     {
       label: "Money out",
-      value: figures && formatWholeRands(figures.spentCents),
+      value: figures && formatMoneyRounded(figures.spentCents),
     },
     {
       label: "Average per day",
-      value: figures && formatWholeRands(figures.averageDailyCents),
+      value: figures && formatMoneyRounded(figures.averageDailyCents),
     },
     {
       label: "Payments",
