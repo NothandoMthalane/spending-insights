@@ -6,7 +6,7 @@ import {
   formatShortMonth,
   lastDayOfMonth,
 } from "@/utils/dates";
-import { formatWholeRands } from "@/utils/money";
+import { formatMoneyRounded } from "@/utils/money";
 
 type TrendPoint = { from: string; to: string; spent: { amountCents: number } };
 
@@ -67,5 +67,5 @@ export function buildTrendSummary(
   const highest = rows.reduce((top, row) =>
     row.spentCents > top.spentCents ? row : top,
   );
-  return `${TREND_TITLES[granularity]}, ${dates}. Highest: ${highest.label}, ${formatWholeRands(highest.spentCents)}.`;
+  return `${TREND_TITLES[granularity]}, ${dates}. Highest: ${highest.label}, ${formatMoneyRounded(highest.spentCents)}.`;
 }

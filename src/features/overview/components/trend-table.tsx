@@ -1,5 +1,5 @@
 import type { Granularity } from "@/__generated__/graphql";
-import { formatWholeRands } from "@/utils/money";
+import { formatMoneyRounded } from "@/utils/money";
 import type { TrendRow } from "../utils/trend";
 
 const COLUMN: Record<Granularity, string> = {
@@ -39,7 +39,7 @@ export function TrendTable({
               {row.label}
             </th>
             <td className="py-2 text-right">
-              {formatWholeRands(row.spentCents)}
+              {formatMoneyRounded(row.spentCents)}
             </td>
           </tr>
         ))}

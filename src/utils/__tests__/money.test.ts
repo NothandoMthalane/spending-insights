@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMoney, formatWholeRands } from "../money";
+import { formatMoney, formatMoneyRounded } from "../money";
 
 const NBSP = "\u00A0";
 
@@ -20,7 +20,7 @@ describe("formatMoney", () => {
   });
 });
 
-describe("formatWholeRands", () => {
+describe("formatMoneyRounded", () => {
   it.each([
     [124000, `R1${NBSP}240`],
     [124049, `R1${NBSP}240`],
@@ -35,10 +35,10 @@ describe("formatWholeRands", () => {
     [-49, "R0"],
     [100_000_000, `R1${NBSP}000${NBSP}000`],
   ])("formats %i cents as %s", (cents, expected) => {
-    expect(formatWholeRands(cents)).toBe(expected);
+    expect(formatMoneyRounded(cents)).toBe(expected);
   });
 
   it("rejects amounts that aren't whole cents", () => {
-    expect(() => formatWholeRands(12.5)).toThrow(RangeError);
+    expect(() => formatMoneyRounded(12.5)).toThrow(RangeError);
   });
 });
