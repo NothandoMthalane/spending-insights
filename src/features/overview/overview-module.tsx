@@ -12,8 +12,6 @@ import { buildBalanceState } from "./utils/balance";
 import { buildFiguresState } from "./utils/figures";
 import { buildTrendState } from "./utils/trend";
 
-// The figures and the trend each run their own query, so one failing never
-// blanks the other.
 function PeriodSections({
   view,
   onToggleView,
@@ -32,8 +30,6 @@ function PeriodSections({
   );
 }
 
-// The period control comes from the page, because features can't import the
-// layout that owns it.
 export function OverviewModule({
   periodControl,
 }: {
@@ -47,8 +43,6 @@ export function OverviewModule({
     <div className="flex flex-col gap-4 desktop:gap-5">
       <BalanceHeader state={balance} />
       {periodControl}
-      {/* Reading the period from the URL needs a Suspense boundary; the
-          fallback is the same skeletons, so nothing moves. */}
       <Suspense
         fallback={
           <>

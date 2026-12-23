@@ -25,8 +25,6 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => searchParams.current,
 }));
 
-// Recharts needs a real layout engine; the chart is checked in Storybook and
-// the browser tests. Here it only reports what it was given.
 vi.mock("../components/trend-chart", () => ({
   default: ({ rows }: { rows: unknown[] }) => (
     <div data-testid="trend-chart" data-points={rows.length} />

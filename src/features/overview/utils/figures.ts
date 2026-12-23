@@ -2,8 +2,6 @@ import { formatMoneyRounded } from "@/utils/money";
 import type { Figure, FiguresState, Summary, SummaryResult } from "../types";
 import { isBadPeriodError } from "./is-bad-period-error";
 
-// With no summary yet, every value is null, so the cards show skeletons
-// under their labels.
 export function buildFigures(summary?: Summary): Figure[] {
   return [
     {

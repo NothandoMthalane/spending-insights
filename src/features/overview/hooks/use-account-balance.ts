@@ -7,7 +7,6 @@ export function useAccountBalance(): BalanceResult {
   return {
     account: data?.me.account,
     error,
-    // A failed retry shows through `error`, so the rejection is not rethrown.
     retry: () => void refetch().catch(() => {}),
   };
 }

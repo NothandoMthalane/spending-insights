@@ -9,11 +9,9 @@ export function useSpendingTrend(): TrendResult {
     { variables: usePeriodVariables() },
   );
   return {
-    // Keeps the last period's chart on screen while the next one loads.
     trend: (data ?? previousData)?.spendingTrend,
     refreshing: loading,
     error,
-    // A failed retry shows through `error`, so the rejection is not rethrown.
     retry: () => void refetch().catch(() => {}),
   };
 }
