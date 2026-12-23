@@ -3,6 +3,7 @@ name: CI
 on:
   pull_request:
     branches: [main]
+  # Lets the release workflow run the same checks on the merged code.
   workflow_call:
 
 permissions:
@@ -13,6 +14,7 @@ jobs:
     name: ${{ matrix.check }}
     runs-on: ubuntu-latest
     strategy:
+      # Let every check finish, so one run shows everything that is broken.
       fail-fast: false
       matrix:
         include:
@@ -35,6 +37,7 @@ jobs:
       - run: npm ci
       - run: ${{ matrix.run }}
 
+  # The E2E tests run here, against the image a reviewer would run.
   docker:
     name: docker-e2e
     runs-on: ubuntu-latest

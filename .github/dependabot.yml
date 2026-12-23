@@ -7,13 +7,18 @@ updates:
     commit-message:
       prefix: chore
     groups:
+      # Vitest packages must share a version, majors included, or npm ci fails.
+      # Listed first: a dependency joins the first group that matches it.
       vitest:
         patterns: ["vitest", "@vitest/*"]
       npm-minor-patch:
         update-types: [minor, patch]
     ignore:
+      # The app runs on Node 24, so its types stay on 24 too.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # Their next majors (ESLint 10, TypeScript 7) break the lint setup, so
+      # upgrade these by hand when the tooling supports them.
       - dependency-name: "eslint"
         update-types: ["version-update:semver-major"]
       - dependency-name: "typescript"
