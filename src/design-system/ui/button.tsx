@@ -24,7 +24,6 @@ type ButtonProps = Omit<React.ComponentProps<"button">, "aria-label"> &
   Pick<VariantProps<typeof buttonVariants>, "variant"> &
   (
     | { size?: "default"; "aria-label"?: string }
-    // Icon-only buttons have no visible text, so a label is mandatory.
     | { size: "icon"; "aria-label": string }
   );
 

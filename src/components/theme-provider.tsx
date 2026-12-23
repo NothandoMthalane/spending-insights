@@ -6,9 +6,6 @@ import { useEffect } from "react";
 const STORAGE_KEY = "theme";
 const VALID_VALUES = ["light", "dark", "system"];
 
-// next-themes does not validate the stored value, so a junk entry would set
-// data-theme to something no token block matches. Clear it and fall back to
-// the device setting. Until this runs, the page shows the light tokens.
 function StoredThemeCleanup() {
   const { setTheme } = useTheme();
 
@@ -19,9 +16,7 @@ function StoredThemeCleanup() {
         localStorage.removeItem(STORAGE_KEY);
         setTheme("system");
       }
-    } catch {
-      // Storage can be unavailable (private mode); nothing to clean.
-    }
+    } catch {}
   }, [setTheme]);
 
   return null;

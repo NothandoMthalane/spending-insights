@@ -5,7 +5,6 @@ import { ErrorLink } from "@apollo/client/link/error";
 
 import { buildSignInPath } from "./return-to";
 
-// A relative path, so the browser only ever calls its own origin.
 export const GRAPHQL_ENDPOINT = "/api/graphql";
 
 type ApolloClientOptions = {
@@ -13,8 +12,6 @@ type ApolloClientOptions = {
   onUnauthenticated?: () => void;
 };
 
-// A full page load rather than a client-side route change, so the in-memory
-// cache is dropped along with the expired session.
 function redirectToSignIn() {
   const { pathname, search } = window.location;
   window.location.assign(buildSignInPath(`${pathname}${search}`));

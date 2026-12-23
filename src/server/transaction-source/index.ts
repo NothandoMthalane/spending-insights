@@ -13,10 +13,8 @@ export const DEMO_CUSTOMERS = MOCK_CUSTOMERS.map((customer) => ({
   displayName: `${customer.name} - ${customer.description}`,
 }));
 
-// "Continue as guest" signs in the sample customer.
 export const GUEST_CUSTOMER_ID = "cus_7Kq2mX9pLt";
 
-// The demo customers from mock/data/customers.json that play a scenario.
 const SLOW_CONNECTION_ID = "cus_3HdT6jZuQa";
 const SERVICE_PROBLEM_ID = "cus_Pm9sL2fGkx";
 
@@ -25,8 +23,6 @@ const SLOW_DELAY_MS = 2_000;
 const sleep = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-// The only file that knows which source exists, and the only place the demo
-// scenarios live.
 export function createTransactionSource(
   options: {
     now?: () => Date;
@@ -37,9 +33,6 @@ export function createTransactionSource(
   const wait = options.wait ?? sleep;
   const mock = createMockSource(now);
 
-  // Runs before every customer request. The slow customer waits each time.
-  // The service-problem customer can't read anything older than the default
-  // period, and a retry fails the same way.
   async function playScenario(customerId: string, range?: DateRange) {
     if (customerId === SLOW_CONNECTION_ID) await wait(SLOW_DELAY_MS);
     if (
@@ -68,7 +61,6 @@ export function createTransactionSource(
       await playScenario(id);
       return mock.getTransaction(id, txId);
     },
-    // Categories aren't per customer, so they're never delayed or failed.
     listCategories: () => mock.listCategories(),
   };
 }

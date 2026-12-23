@@ -4,7 +4,6 @@ import { sanitizeReturnTo } from "@/utils/return-to";
 
 export const metadata = { title: "Sign in · Spending Insights" };
 
-// "Continue as guest" signs in the sample customer; the rest are listed.
 export default async function SignInPage({
   searchParams,
 }: {

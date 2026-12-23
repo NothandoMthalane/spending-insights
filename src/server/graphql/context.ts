@@ -7,7 +7,6 @@ import type { TransactionSource } from "@/server/transaction-source";
 export type GraphQLContext = {
   customerId: string;
   source: TransactionSource;
-  // Johannesburg calendar date (YYYY-MM-DD), fixed for the whole request.
   today: string;
 };
 
@@ -26,8 +25,6 @@ function readCookie(request: Request, name: string): string | undefined {
   return undefined;
 }
 
-// Every operation needs a signed-in customer, so the session is checked once
-// here rather than in each resolver.
 export async function readCustomerId(
   request: Request,
   now: Date,

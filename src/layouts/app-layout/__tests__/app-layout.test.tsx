@@ -19,7 +19,6 @@ function renderAt(pathname: string, search = "") {
   );
 }
 
-// The sidebar and the bottom bar are both in the markup; CSS shows one.
 const menus = () => screen.getAllByRole("navigation", { name: "Main" });
 
 describe("AppLayout", () => {
@@ -128,7 +127,6 @@ describe("AppLayout", () => {
 
   it("offers a theme toggle", () => {
     renderAt("/overview");
-    // Before mount the toggle is a disabled placeholder named "Change theme".
     expect(
       screen.getAllByRole("button", { name: /mode|change theme/i }).length,
     ).toBeGreaterThan(0);

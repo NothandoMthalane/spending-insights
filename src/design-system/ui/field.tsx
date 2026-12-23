@@ -8,8 +8,6 @@ type FieldProps = {
   className?: string;
 };
 
-// Wraps a native input or select: bordered 44px-tall box with an optional
-// leading icon, a visible-to-assistive-tech label and the global focus ring.
 export function Field({ label, icon, children, className }: FieldProps) {
   return (
     <label
