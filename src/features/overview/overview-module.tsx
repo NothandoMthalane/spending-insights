@@ -1,11 +1,8 @@
 "use client";
 
 import { Suspense, useState, type ReactNode } from "react";
-import { BalanceHeader, type BalanceState } from "./components/balance-header";
-import {
-  SpendingFigures,
-  type FiguresState,
-} from "./components/spending-figures";
+import { BalanceHeader } from "./components/balance-header";
+import { SpendingFigures } from "./components/spending-figures";
 import {
   TrendCard,
   type TrendState,
@@ -14,50 +11,10 @@ import {
 import { useAccountBalance } from "./hooks/use-account-balance";
 import { useSpendingSummary } from "./hooks/use-spending-summary";
 import { useSpendingTrend } from "./hooks/use-spending-trend";
+import { buildBalanceState } from "./utils/balance";
+import { buildFiguresState } from "./utils/figures";
 import { isBadPeriodError } from "./utils/is-bad-period-error";
 import { buildTrendRows, buildTrendSummary } from "./utils/trend";
-
-function pickBalanceState({
-  account,
-  error,
-  retry,
-}: ReturnType<typeof useAccountBalance>): BalanceState {
-  if (error) return { status: "error", onRetry: retry };
-  if (!account) return { status: "loading" };
-  return {
-    status: "ready",
-    accountName: account.name,
-    availableCents: account.availableBalance.amountCents,
-    currentCents: account.currentBalance.amountCents,
-  };
-}
-
-function pickFiguresState({
-  summary,
-  refreshing,
-  error,
-  retry,
-}: ReturnType<typeof useSpendingSummary>): FiguresState {
-  if (error) {
-    return isBadPeriodError(error)
-      ? { status: "bad-period" }
-      : { status: "error", onRetry: retry };
-  }
-  if (!summary) return { status: "loading" };
-  if (summary.paymentCount === 0 && summary.totalIncome.amountCents === 0) {
-    return { status: "empty" };
-  }
-  return {
-    status: "ready",
-    refreshing,
-    figures: {
-      incomeCents: summary.totalIncome.amountCents,
-      spentCents: summary.totalSpent.amountCents,
-      averageDailyCents: summary.averageDailySpend.amountCents,
-      paymentCount: summary.paymentCount,
-    },
-  };
-}
 
 function pickTrendState({
   trend,
@@ -94,7 +51,7 @@ function PeriodSections({
   view: TrendView;
   onToggleView: () => void;
 }) {
-  const figures = pickFiguresState(useSpendingSummary());
+  const figures = buildFiguresState(useSpendingSummary());
   const trend = pickTrendState(useSpendingTrend());
 
   return (
@@ -112,7 +69,7 @@ export function OverviewModule({
 }: {
   periodControl: ReactNode;
 }) {
-  const balance = pickBalanceState(useAccountBalance());
+  const balance = buildBalanceState(useAccountBalance());
   const [view, setView] = useState<TrendView>("chart");
   const toggleView = () => setView(view === "chart" ? "table" : "chart");
 
