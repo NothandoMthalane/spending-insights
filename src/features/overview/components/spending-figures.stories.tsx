@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { buildFigures } from "../utils/figures";
 import { SpendingFigures } from "./spending-figures";
 
 const PHONE = { viewport: { value: "360px-740px" } };
@@ -11,12 +12,12 @@ const meta = {
     state: {
       status: "ready",
       refreshing: false,
-      figures: {
-        incomeCents: 6500000,
-        spentCents: 3815987,
-        averageDailyCents: 224470,
+      figures: buildFigures({
         paymentCount: 74,
-      },
+        totalIncome: { amountCents: 6500000 },
+        totalSpent: { amountCents: 3815987 },
+        averageDailySpend: { amountCents: 224470 },
+      }),
     },
   },
 } satisfies Meta<typeof SpendingFigures>;

@@ -2,16 +2,7 @@ import { Alert } from "@/design-system/ui/alert";
 import { Card } from "@/design-system/ui/card";
 import { Skeleton } from "@/design-system/ui/skeleton";
 import { formatMoney } from "@/utils/money";
-
-export type BalanceState =
-  | { status: "loading" }
-  | { status: "error"; onRetry: () => void }
-  | {
-      status: "ready";
-      accountName: string;
-      availableCents: number;
-      currentCents: number;
-    };
+import type { BalanceState } from "../types";
 
 // The skeleton fills the same text line it stands in for (h-lh), so the
 // header keeps its height when the numbers arrive.
