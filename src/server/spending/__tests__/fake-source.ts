@@ -1,4 +1,5 @@
 import type {
+  Category,
   DateRange,
   Transaction,
   TransactionSource,
@@ -6,6 +7,14 @@ import type {
 import { toJohannesburgDate } from "@/utils/dates";
 
 const PAGE_SIZE_LIMIT = 100;
+
+export const CATEGORIES: Category[] = [
+  { id: "groceries", name: "Groceries", kind: "SPENDING" },
+  { id: "eating-out", name: "Eating out", kind: "SPENDING" },
+  { id: "transport", name: "Transport", kind: "SPENDING" },
+  { id: "household", name: "Household", kind: "SPENDING" },
+  { id: "income", name: "Income", kind: "INCOME" },
+];
 
 let nextId = 0;
 
@@ -50,7 +59,7 @@ export function createFakeSource(transactions: Transaction[]) {
       return null;
     },
     async listCategories() {
-      return [];
+      return CATEGORIES;
     },
     async listTransactions(_customerId, { range, first, after }) {
       requests.push(range);

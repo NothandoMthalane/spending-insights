@@ -102,6 +102,57 @@ export const typeDefs = /* GraphQL */ `
     points: [SpendingPoint!]!
   }
 
+  type CategorySpending {
+    category: Category!
+    spent: Money!
+    "Of the period's spending, unrounded."
+    sharePercent: Float!
+    paymentCount: Int!
+  }
+
+  type CategoryChange {
+    category: Category!
+    spent: Money!
+    previousSpent: Money!
+    "Positive when spending rose."
+    change: Money!
+    "Null when nothing was spent in the comparison range."
+    changePercent: Float
+  }
+
+  "SAME when the total moved by less than 3%."
+  enum ChangeDirection {
+    UP
+    DOWN
+    SAME
+  }
+
+  type MainInsight {
+    "This field and change are null when there is no earlier data to compare."
+    direction: ChangeDirection
+    "Positive when spending rose."
+    change: Money
+    """
+    The category that moved most in the same direction, or the largest
+    category when there is no earlier data. Null when SAME.
+    """
+    category: Category
+    "Null when SAME or when there is no earlier data."
+    categoryChange: Money
+    "True when the category is at least half of the change."
+    isMainCause: Boolean!
+  }
+
+  type SpendingInsights {
+    "Categories with spending, largest first. Adds up to the summary's totalSpent."
+    categories: [CategorySpending!]!
+    "Null when nothing was spent in the period."
+    main: MainInsight
+    "At most three, biggest first. Null when there is no earlier data to compare."
+    biggestRises: [CategoryChange!]
+    biggestFalls: [CategoryChange!]
+  }
+
   "Leave out period to get the default."
   type Query {
     me: Customer!
@@ -109,5 +160,6 @@ export const typeDefs = /* GraphQL */ `
     period(period: PeriodInput): ResolvedPeriod!
     spendingSummary(period: PeriodInput): SpendingSummary!
     spendingTrend(period: PeriodInput): SpendingTrend!
+    spendingInsights(period: PeriodInput): SpendingInsights!
   }
 `;
