@@ -3,7 +3,7 @@ import { formatMonth, lastDayOfMonth } from "@/utils/dates";
 import { isBadPeriodError } from "@/utils/is-bad-period-error";
 import { formatMoneyRounded } from "@/utils/money";
 import { buildPeriodSearch } from "@/utils/period-params";
-import type { InsightResult, InsightState } from "../types";
+import type { MainInsightResult, MainInsightState } from "../types";
 
 type Period = MainInsightQuery["period"];
 type Main = NonNullable<MainInsightQuery["spendingInsights"]["main"]>;
@@ -43,13 +43,13 @@ function buildDetail(main: Main) {
   return `${main.category.name} went ${upOrDown} by ${amount}.`;
 }
 
-export function buildInsightState({
+export function buildMainInsightState({
   insight,
   period,
   refreshing,
   error,
   retry,
-}: InsightResult): InsightState {
+}: MainInsightResult): MainInsightState {
   if (error) {
     return isBadPeriodError(error)
       ? { status: "bad-period" }

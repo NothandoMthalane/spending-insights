@@ -1,7 +1,7 @@
 import { Alert } from "@/design-system/ui/alert";
 import { Card } from "@/design-system/ui/card";
 import { Skeleton } from "@/design-system/ui/skeleton";
-import type { ChangeRow, ChangesState } from "../types";
+import type { ChangeRow, SpendingChangesState } from "../types";
 import { ChangeList } from "./change-list";
 
 const RISES_HEADING_ID = "biggest-rises-heading";
@@ -56,7 +56,7 @@ function LoadingCard({
   );
 }
 
-function Message({ state }: { state: ChangesState }) {
+function Message({ state }: { state: SpendingChangesState }) {
   switch (state.status) {
     case "error":
       return (
@@ -82,7 +82,7 @@ function Message({ state }: { state: ChangesState }) {
   }
 }
 
-export function SpendingChanges({ state }: { state: ChangesState }) {
+export function SpendingChanges({ state }: { state: SpendingChangesState }) {
   if (state.status === "loading") {
     return (
       <div className="grid gap-4 desktop:grid-cols-2 desktop:gap-5">

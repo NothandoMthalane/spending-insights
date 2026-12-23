@@ -1,7 +1,7 @@
 import { CombinedGraphQLErrors } from "@apollo/client/errors";
 import { describe, expect, it, vi } from "vitest";
-import type { CategoryChange, ChangesResult } from "../types";
-import { buildChangesState } from "../utils/changes";
+import type { CategoryChange, SpendingChangesResult } from "../types";
+import { buildSpendingChangesState } from "../utils/spending-changes";
 
 const change = (
   id: string,
@@ -24,7 +24,7 @@ const RISES = [
 
 const FALLS = [change("eating-out", "Eating out", 231000, 176150, -23.74)];
 
-const result: ChangesResult = {
+const result: SpendingChangesResult = {
   changes: {
     period: {
       comparisonRange: { from: "2026-11-01", to: "2026-11-17" },
@@ -36,9 +36,11 @@ const result: ChangesResult = {
   retry: () => {},
 };
 
-describe("buildChangesState", () => {
+describe("buildSpendingChangesState", () => {
   it("is loading before the first answer", () => {
-    expect(buildChangesState({ ...result, changes: undefined })).toEqual({
+    expect(
+      buildSpendingChangesState({ ...result, changes: undefined }),
+    ).toEqual({
       status: "loading",
     });
   });
@@ -46,7 +48,7 @@ describe("buildChangesState", () => {
   it("offers a retry when the comparison fails", () => {
     const retry = vi.fn();
     expect(
-      buildChangesState({ ...result, error: new Error("Down"), retry }),
+      buildSpendingChangesState({ ...result, error: new Error("Down"), retry }),
     ).toEqual({ status: "error", onRetry: retry });
   });
 
@@ -54,13 +56,13 @@ describe("buildChangesState", () => {
     const error = new CombinedGraphQLErrors({
       errors: [{ message: "Bad", extensions: { code: "BAD_USER_INPUT" } }],
     });
-    expect(buildChangesState({ ...result, error })).toEqual({
+    expect(buildSpendingChangesState({ ...result, error })).toEqual({
       status: "bad-period",
     });
   });
 
   it("says there is nothing to compare with when there is no earlier period", () => {
-    const state = buildChangesState({
+    const state = buildSpendingChangesState({
       ...result,
       changes: {
         period: { comparisonRange: null },
@@ -71,14 +73,14 @@ describe("buildChangesState", () => {
   });
 
   it("names the period it compares with", () => {
-    const state = buildChangesState(result);
+    const state = buildSpendingChangesState(result);
     if (state.status !== "ready") throw new Error(state.status);
 
     expect(state.comparedWith).toBe("Compared with 1 Nov 2026 to 17 Nov 2026");
   });
 
   it("describes each rise in words, with a link to its money out", () => {
-    const state = buildChangesState(result);
+    const state = buildSpendingChangesState(result);
     if (state.status !== "ready") throw new Error(state.status);
 
     expect(state.rises).toEqual([
@@ -102,7 +104,7 @@ describe("buildChangesState", () => {
   });
 
   it("describes each fall in words", () => {
-    const state = buildChangesState({ ...result, refreshing: true });
+    const state = buildSpendingChangesState({ ...result, refreshing: true });
     if (state.status !== "ready") throw new Error(state.status);
 
     expect(state.falls).toEqual([

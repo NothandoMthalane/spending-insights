@@ -4,8 +4,8 @@ import type {
   ChangeDirection,
   MainInsightQuery,
 } from "@/__generated__/graphql";
-import type { InsightResult } from "../types";
-import { buildInsightState } from "../utils/main-insight";
+import type { MainInsightResult } from "../types";
+import { buildMainInsightState } from "../utils/main-insight";
 
 const DECEMBER_SO_FAR = {
   month: "2026-12",
@@ -52,7 +52,7 @@ function insight(
   };
 }
 
-function result(overrides: Partial<InsightResult>): InsightResult {
+function result(overrides: Partial<MainInsightResult>): MainInsightResult {
   return {
     period: null,
     refreshing: false,
@@ -62,12 +62,14 @@ function result(overrides: Partial<InsightResult>): InsightResult {
 }
 
 const ready = (main: Main | null, period?: MainInsightQuery["period"]) => {
-  const state = buildInsightState(result({ insight: insight(main, period) }));
+  const state = buildMainInsightState(
+    result({ insight: insight(main, period) }),
+  );
   if (state.status !== "ready") throw new Error(`Got ${state.status}`);
   return state;
 };
 
-describe("buildInsightState", () => {
+describe("buildMainInsightState", () => {
   it("says how much more was spent and the category mostly behind it", () => {
     const state = ready(GROCERIES_UP);
 
@@ -153,7 +155,7 @@ describe("buildInsightState", () => {
   });
 
   it("links to Insights for the same period", () => {
-    const state = buildInsightState(
+    const state = buildMainInsightState(
       result({
         insight: insight(GROCERIES_UP),
         period: { range: "LAST_3_MONTHS" },
@@ -166,18 +168,18 @@ describe("buildInsightState", () => {
   });
 
   it("is empty when nothing was spent", () => {
-    expect(buildInsightState(result({ insight: insight(null) }))).toEqual({
+    expect(buildMainInsightState(result({ insight: insight(null) }))).toEqual({
       status: "empty",
     });
   });
 
   it("is loading until the first answer", () => {
-    expect(buildInsightState(result({}))).toEqual({ status: "loading" });
+    expect(buildMainInsightState(result({}))).toEqual({ status: "loading" });
   });
 
   it("offers a retry when the comparison fails", () => {
     const retry = vi.fn();
-    const state = buildInsightState(
+    const state = buildMainInsightState(
       result({ error: new Error("Network down"), retry }),
     );
 
@@ -189,7 +191,7 @@ describe("buildInsightState", () => {
       errors: [{ message: "Bad", extensions: { code: "BAD_USER_INPUT" } }],
     });
 
-    expect(buildInsightState(result({ error }))).toEqual({
+    expect(buildMainInsightState(result({ error }))).toEqual({
       status: "bad-period",
     });
   });

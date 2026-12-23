@@ -4,7 +4,7 @@ import type { CategorySpending } from "../types";
 import {
   buildCategoryHref,
   buildCategoryState,
-  formatShare,
+  formatCategoryShare,
 } from "../utils/categories";
 
 const category = (
@@ -34,16 +34,16 @@ const result = {
   retry: () => {},
 };
 
-describe("formatShare", () => {
+describe("formatCategoryShare", () => {
   it("rounds the share to a whole percent", () => {
-    expect(formatShare(52.9)).toBe("53%");
-    expect(formatShare(1.17)).toBe("1%");
-    expect(formatShare(100)).toBe("100%");
+    expect(formatCategoryShare(52.9)).toBe("53%");
+    expect(formatCategoryShare(1.17)).toBe("1%");
+    expect(formatCategoryShare(100)).toBe("100%");
   });
 
   it("reads Under 1% when a share would round to nothing", () => {
-    expect(formatShare(0.49)).toBe("Under 1%");
-    expect(formatShare(0.01)).toBe("Under 1%");
+    expect(formatCategoryShare(0.49)).toBe("Under 1%");
+    expect(formatCategoryShare(0.01)).toBe("Under 1%");
   });
 });
 

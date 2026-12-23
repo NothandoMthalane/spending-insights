@@ -8,7 +8,7 @@ const PERCENT = new Intl.NumberFormat("en-ZA", {
   maximumFractionDigits: 0,
 });
 
-export function formatShare(sharePercent: number): string {
+export function formatCategoryShare(sharePercent: number): string {
   if (sharePercent > 0 && sharePercent < 0.5) return "Under 1%";
   return PERCENT.format(sharePercent / 100);
 }
@@ -49,7 +49,7 @@ export function buildCategoryState({
       id: category.id,
       name: category.name,
       href: buildCategoryHref(period, category.id),
-      share: formatShare(sharePercent),
+      share: formatCategoryShare(sharePercent),
       payments: formatPayments(paymentCount),
       paymentCount,
       spent: formatMoneyRounded(spent.amountCents),

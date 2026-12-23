@@ -12,7 +12,7 @@ import { buttonVariants } from "@/design-system/ui/button";
 import { Card } from "@/design-system/ui/card";
 import { Skeleton } from "@/design-system/ui/skeleton";
 import { cn } from "@/utils/cn";
-import type { InsightState } from "../types";
+import type { MainInsightState } from "../types";
 
 function DirectionIcon({ direction }: { direction: ChangeDirection | null }) {
   const className = "mt-1 size-5 shrink-0";
@@ -34,7 +34,7 @@ function DirectionIcon({ direction }: { direction: ChangeDirection | null }) {
   );
 }
 
-function Body({ state }: { state: InsightState }) {
+function Body({ state }: { state: MainInsightState }) {
   if (state.status === "loading") {
     return (
       <div className="grid gap-3 desktop:grid-cols-[1fr_auto] desktop:items-center">
@@ -94,7 +94,7 @@ function Body({ state }: { state: InsightState }) {
   );
 }
 
-export function MainInsightCard({ state }: { state: InsightState }) {
+export function MainInsightCard({ state }: { state: MainInsightState }) {
   const busy =
     state.status === "loading" ||
     (state.status === "ready" && state.refreshing);
