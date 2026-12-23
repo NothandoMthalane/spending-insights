@@ -4,10 +4,6 @@ import type { ReactNode } from "react";
 import { ResponsiveContainer } from "recharts";
 import { cn } from "@/utils/cn";
 
-// Adapted from shadcn/ui's chart container. Colours come from the semantic
-// tokens, which already switch with the theme. Recharts writes its grey tick
-// colour as an inline style, so the tick rule needs !important to use the
-// muted token.
 export function ChartContainer({
   className,
   children,

@@ -54,7 +54,6 @@ export type TrendView = "chart" | "table";
 export type TrendRow = {
   from: string;
   to: string;
-  // Short, because the chart's title and dates give the rest.
   axisLabel: string;
   label: string;
   spentCents: number;
@@ -68,7 +67,6 @@ export type TrendState =
   | {
       status: "ready";
       title: string;
-      // The table's first column heading: Date, Week or Month.
       column: string;
       rows: TrendRow[];
       summary: string;

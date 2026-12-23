@@ -3,11 +3,8 @@ import { ChartContainer } from "@/design-system/ui/chart";
 import { formatMoneyRounded } from "@/utils/money";
 import type { TrendRow } from "../types";
 
-// Recharts picks round tick values; rounding guards the money helper, which
-// only takes whole cents.
 const formatTick = (cents: number) => formatMoneyRounded(Math.round(cents));
 
-// Recharts fills in `active` and `payload` when it shows the tooltip.
 function TrendTooltip({
   active,
   payload,
@@ -34,9 +31,6 @@ function TrendTooltip({
   );
 }
 
-// Loaded on its own (see TrendCard), so Recharts stays out of the page's
-// first download. The card around it carries the accessible summary and the
-// table view, so the chart itself is hidden from screen readers.
 export default function TrendChart({ rows }: { rows: TrendRow[] }) {
   return (
     <ChartContainer className="size-full">
@@ -66,8 +60,6 @@ export default function TrendChart({ rows }: { rows: TrendRow[] }) {
           fill="var(--bar)"
           activeBar={{ fill: "var(--primary)" }}
           radius={[3, 3, 0, 0]}
-          // "auto" turns the animation off when the person prefers reduced
-          // motion, and during the server render.
           isAnimationActive="auto"
         />
       </BarChart>

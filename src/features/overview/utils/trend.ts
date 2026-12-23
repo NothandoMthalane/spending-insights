@@ -26,8 +26,6 @@ function formatAxisLabel(granularity: Granularity, from: string) {
   return granularity === "WEEK" ? `${day(from)} ${month}` : month;
 }
 
-// The first and last buckets can be cut to the period's edges, so a month
-// is named only when the bucket covers all of it.
 function formatBucket(granularity: Granularity, from: string, to: string) {
   if (granularity === "DAY") return formatDate(from);
   const month = from.slice(0, 7);
@@ -51,7 +49,6 @@ export function buildTrendRows(
   }));
 }
 
-// What a screen reader hears for the chart; the table view has every point.
 export function buildTrendSummary(
   granularity: Granularity,
   rows: TrendRow[],

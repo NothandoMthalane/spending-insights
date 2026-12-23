@@ -6,14 +6,10 @@ import { Skeleton } from "@/design-system/ui/skeleton";
 import type { TrendState, TrendView } from "../types";
 import { TrendTable } from "./trend-table";
 
-// Recharts is the heaviest thing on the page, so it loads in its own chunk
-// once there is data to draw.
 const TrendChart = lazy(() => import("./trend-chart"));
 
 const HEADING_ID = "spending-trend-heading";
 const TABLE_ID = "spending-trend-table";
-// The chart, its skeletons and the empty state share one height, so the card
-// doesn't move as it loads.
 const PLOT_CLASS = "mt-3 h-56";
 
 const FALLBACK_TITLE = "Spending trend";
@@ -39,7 +35,6 @@ function Body({ state, view }: { state: TrendState; view: TrendView }) {
         </div>
       );
     case "bad-period":
-      // The period control above offers the reset, so this doesn't repeat it.
       return (
         <div className="mt-3">
           <Alert tone="empty" title="No spending trend for this period">
@@ -92,7 +87,6 @@ export function TrendCard({
   return (
     <Card>
       <section aria-labelledby={HEADING_ID} aria-busy={busy || undefined}>
-        {/* Always as tall as the toggle button, so the row never changes height. */}
         <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4">
           {loading ? (
             <>

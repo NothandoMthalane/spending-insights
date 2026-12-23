@@ -18,7 +18,6 @@ const DAYS: Trend["points"] = DAILY_CENTS.map((amountCents, index) => {
   return { from: date, to: date, spent: { amountCents } };
 });
 
-// Last 3 months: 1 Sep to 30 Nov 2026, Monday weeks cut to the edges.
 const WEEKS: Trend["points"] = Array.from({ length: 14 }, (_, index) => {
   const from = index === 0 ? "2026-09-01" : addDays("2026-08-31", index * 7);
   const to = index === 13 ? "2026-11-30" : addDays("2026-08-31", index * 7 + 6);
@@ -33,7 +32,6 @@ const MONTH_CENTS = [
   4707000, 4584000, 4851000, 4938000, 4765000, 4712000, 5026000, 4898000,
   4819000, 4884000, 5011000, 4925000,
 ];
-// Last 12 months: December 2025 to November 2026.
 const MONTHS: Trend["points"] = MONTH_CENTS.map((amountCents, index) => {
   const month = addMonths("2025-12", index);
   return {
@@ -51,8 +49,6 @@ function ready(granularity: Granularity, points: Trend["points"]): TrendState {
   });
 }
 
-// The card is presentational; the toggle's state lives in the module, so the
-// story holds it here.
 function Interactive({
   state,
   initialView = "chart",
