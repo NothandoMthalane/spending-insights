@@ -2,7 +2,6 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { signInAsGuest } from "./helpers";
 
-// The project targets WCAG 2.2 AA, which includes every earlier A and AA rule.
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const COLOR_SCHEMES = ["light", "dark"] as const;
 
@@ -10,8 +9,6 @@ type AuditedPage = {
   name: string;
   path: string;
   signedIn: boolean;
-  // Waits for the page's data, so axe checks what the customer reads rather
-  // than the skeletons.
   ready?: (page: Page) => Promise<void>;
 };
 
@@ -64,7 +61,6 @@ for (const { name, path, signedIn, ready } of PAGES) {
   }) => {
     if (signedIn) await signInAsGuest(page);
 
-    // The theme follows the device by default, so emulating it covers both.
     for (const colorScheme of COLOR_SCHEMES) {
       await test.step(colorScheme, async () => {
         await page.emulateMedia({ colorScheme });
