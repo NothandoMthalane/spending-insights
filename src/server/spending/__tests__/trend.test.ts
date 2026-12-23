@@ -10,9 +10,7 @@ describe("granularity", () => {
     ["1 day", "2026-12-01", "2026-12-01", "DAY", 1],
     ["31 days", "2026-12-01", "2026-12-31", "DAY", 31],
     ["29 days in a leap February", "2024-02-01", "2024-02-29", "DAY", 29],
-    // Thu 1 Jan 2026 to Sun 1 Feb: Thursday to Sunday, then four full weeks.
     ["32 days", "2026-01-01", "2026-02-01", "WEEK", 5],
-    // Mon 1 Jun to Sun 30 Aug 2026 is 91 days, plus Mon 31 Aug.
     ["92 days", "2026-06-01", "2026-08-31", "WEEK", 14],
     ["93 days", "2026-06-01", "2026-09-01", "MONTH", 4],
     ["12 months", "2025-12-01", "2026-11-30", "MONTH", 12],
@@ -40,7 +38,6 @@ describe("buckets", () => {
   });
 
   it("run Monday to Sunday, cut to the range when it starts mid-week", () => {
-    // Wed 1 Jul 2026 to Fri 7 Aug 2026: 38 days.
     const { granularity, buckets } = buildTrendBuckets({
       from: "2026-07-01",
       to: "2026-08-07",
@@ -114,9 +111,9 @@ describe("getSpendingTrend", () => {
 
   it("puts spending on a week's edges in the right week", async () => {
     const { source } = createFakeSource([
-      buildTransaction("2026-07-05", 1), // Sunday
-      buildTransaction("2026-07-06", 10), // Monday
-      buildTransaction("2026-08-07", 100), // last day
+      buildTransaction("2026-07-05", 1),
+      buildTransaction("2026-07-06", 10),
+      buildTransaction("2026-08-07", 100),
     ]);
 
     const { points } = await getSpendingTrend(source, CUSTOMER, {

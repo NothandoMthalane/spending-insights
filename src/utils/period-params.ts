@@ -13,13 +13,10 @@ const RANGE_VALUES: Record<RangePreset, string> = {
   LAST_12_MONTHS: "last-12-months",
 };
 
-// Custom dates aren't offered yet, but a shared link may still carry them.
 const PERIOD_PARAMS = ["month", "range", "from", "to"];
 
 type ReadableParams = Pick<URLSearchParams, "get" | "toString">;
 
-// Only the highest-precedence param counts: a bad range doesn't fall through
-// to the month beside it. null means "let the server pick the default".
 export function parsePeriodParams(
   params: ReadableParams,
 ): PeriodSelection | null {
@@ -33,7 +30,6 @@ export function parsePeriodParams(
   return isYearMonth(month) ? { month } : null;
 }
 
-// Returns "" or a string starting with "?", ready to append to a path.
 export function buildPeriodSearch(
   current: ReadableParams,
   selection: PeriodSelection | null,

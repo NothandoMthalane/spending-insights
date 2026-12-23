@@ -13,8 +13,6 @@ const SIDEBAR_CONTROL_CLASS = "w-full justify-start gap-3 text-muted";
 
 type MenuProps = React.ComponentProps<typeof MenuLinks>;
 
-// The period follows the person between pages; page filters (search, sort)
-// belong to one page, so they stay behind.
 function PeriodMenuLinks(props: MenuProps) {
   const period = parsePeriodParams(useSearchParams());
   return (
@@ -25,8 +23,6 @@ function PeriodMenuLinks(props: MenuProps) {
   );
 }
 
-// Reading search params needs a Suspense boundary; until then the links go to
-// the default period.
 function Menu(props: MenuProps) {
   return (
     <Suspense fallback={<MenuLinks {...props} />}>
@@ -35,8 +31,6 @@ function Menu(props: MenuProps) {
   );
 }
 
-// Phones get a top bar (theme, sign out) and a bottom menu; desktop gets one
-// sidebar. Both are in the markup and CSS shows one, so no layout shift on load.
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const currentPath = usePathname() ?? "";
 

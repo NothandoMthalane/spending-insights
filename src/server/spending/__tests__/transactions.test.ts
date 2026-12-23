@@ -44,12 +44,10 @@ describe("listCountedTransactions", () => {
   });
 
   it("places a transaction by its Johannesburg date, not its posting date", async () => {
-    // 23:30 UTC on 30 November is 01:30 on 1 December in Johannesburg.
     const lateNight = buildTransaction("2026-12-01", 500, {
       occurredAt: "2026-11-30T23:30:00Z",
       postedOn: "2026-12-03",
     });
-    // Happened on 31 December, posted in January: still December.
     const postedLater = buildTransaction("2026-12-31", 700, {
       postedOn: "2027-01-02",
     });

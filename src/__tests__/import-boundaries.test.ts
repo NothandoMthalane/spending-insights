@@ -4,8 +4,6 @@ import { rm, writeFile } from "node:fs/promises";
 import { ESLint } from "eslint";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
-// The lint rule ignores imports that point to nothing, so each imported folder
-// needs a real file while the test runs.
 const FIXTURE = "__boundary-fixture__";
 
 const IMPORTED_FOLDERS = [

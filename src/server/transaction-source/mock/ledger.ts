@@ -10,8 +10,6 @@ import merchantsJson from "./data/merchants.json";
 import scriptedJson from "./data/scripted-transactions.json";
 import { createRandom } from "./random";
 
-// What every payment is made from, whether it's a bill, a generated purchase or
-// a scripted one. toTransaction turns it into what the bank returns.
 type Row = {
   id: string;
   date: string;
@@ -48,8 +46,6 @@ type CategoryPlan = {
   merchants: Merchant[];
 };
 
-// Hand-written transactions, dated relative to today so the story is always
-// recent, whatever day the demo runs.
 type ScriptedRow = Omit<Row, "date"> & { daysAgo: number };
 
 const BILLS = billsJson as Bill[];
@@ -57,8 +53,6 @@ const CATEGORY_PLANS = merchantsJson as CategoryPlan[];
 const SCRIPTED = scriptedJson as Record<string, ScriptedRow[]>;
 
 const MONTHS_OF_HISTORY = 24;
-// Card purchases clear two days after they happen, so today's and
-// yesterday's are still pending.
 const CARD_CLEARING_DAYS = 2;
 
 const TYPE_LABELS: Record<TransactionType, string> = {
@@ -113,9 +107,6 @@ function toTransaction(row: Row, today: string): Transaction {
   };
 }
 
-// The whole month. Its random numbers come from the customer's ID and the
-// month, so a month never changes.
-// The ledger cuts off whatever hasn't happened yet.
 function buildMonth(customerId: string, month: string): Row[] {
   const random = createRandom(`${customerId}:${month}`);
   const rows: Row[] = [];
@@ -134,7 +125,6 @@ function buildMonth(customerId: string, month: string): Row[] {
   for (const plan of CATEGORY_PLANS) {
     const count = random.int(plan.minCount, plan.maxCount);
     for (let i = 0; i < count; i++) {
-      // Keep the draws in this order: changing it changes every month's data.
       const merchant = random.pick(plan.merchants);
       rows.push({
         id: nextId(),
@@ -154,8 +144,6 @@ function buildMonth(customerId: string, month: string): Row[] {
   return rows;
 }
 
-// Plain string order: every occurredAt has the same +02:00 offset, and
-// localeCompare would skip the hyphens in ids.
 const descending = (a: string, b: string) => (a < b ? 1 : a > b ? -1 : 0);
 
 const newestFirst = (a: Transaction, b: Transaction) =>

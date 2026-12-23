@@ -5,8 +5,6 @@ import { SESSION_MAX_AGE_SECONDS } from "./constants";
 
 let generatedSecret: Uint8Array | undefined;
 
-// Without SESSION_SECRET the app still runs, but sessions end whenever the
-// server restarts.
 function getSecret(): Uint8Array {
   const configured = process.env.SESSION_SECRET;
   if (configured) return new TextEncoder().encode(configured);
@@ -34,7 +32,6 @@ export async function createSession(
     .sign(getSecret());
 }
 
-// Returns the customer ID, or null for anything missing, altered or expired.
 export async function verifySession(
   token: string | undefined,
   now: Date = new Date(),
