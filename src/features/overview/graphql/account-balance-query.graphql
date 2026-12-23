@@ -1,0 +1,15 @@
+query AccountBalance {
+  me {
+    id
+    account {
+      id
+      name
+      availableBalance {
+        amountCents
+      }
+      currentBalance {
+        amountCents
+      }
+    }
+  }
+}

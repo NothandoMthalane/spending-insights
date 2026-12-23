@@ -1,0 +1,14 @@
+query SpendingSummary($period: PeriodInput) {
+  spendingSummary(period: $period) {
+    totalIncome {
+      amountCents
+    }
+    totalSpent {
+      amountCents
+    }
+    averageDailySpend {
+      amountCents
+    }
+    paymentCount
+  }
+}
