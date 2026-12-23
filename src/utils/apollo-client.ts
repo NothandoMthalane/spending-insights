@@ -39,6 +39,11 @@ export function buildApolloClient({
       errorLink,
       new HttpLink({ uri: GRAPHQL_ENDPOINT, fetch }),
     ]),
-    cache: new InMemoryCache(),
+    cache: new InMemoryCache({
+      typePolicies: {
+        ResolvedPeriod: { merge: true },
+        SpendingInsights: { merge: true },
+      },
+    }),
   });
 }

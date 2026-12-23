@@ -1,0 +1,16 @@
+fragment CategoryChangeFields on CategoryChange {
+  category {
+    id
+    name
+  }
+  spent {
+    amountCents
+  }
+  previousSpent {
+    amountCents
+  }
+  change {
+    amountCents
+  }
+  changePercent
+}

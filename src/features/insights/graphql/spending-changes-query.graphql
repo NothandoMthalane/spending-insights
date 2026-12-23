@@ -1,0 +1,16 @@
+query SpendingChanges($period: PeriodInput) {
+  period(period: $period) {
+    comparisonRange {
+      from
+      to
+    }
+  }
+  spendingInsights(period: $period) {
+    biggestRises {
+      ...CategoryChangeFields
+    }
+    biggestFalls {
+      ...CategoryChangeFields
+    }
+  }
+}
