@@ -4,7 +4,6 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import { defineConfig, globalIgnores } from "eslint/config";
 
-// Read from disk so a new feature is covered without editing this file.
 const features = readdirSync(new URL("./src/features", import.meta.url), {
   withFileTypes: true,
 })
@@ -19,8 +18,6 @@ const CLIENT_FOLDERS = [
   "./src/utils",
 ];
 
-// `target` is the code being restricted, `from` is what it cannot import.
-// A glob only matches files, so glob paths end in /**/*.
 const importZones = [
   ...features.map((feature) => ({
     target: `./src/features/${feature}`,
@@ -35,7 +32,6 @@ const importZones = [
     message: "Features can't import layouts. The layout wraps the feature.",
   },
   {
-    // Without this, a feature could reach another one through shared code.
     target: [
       "./src/components",
       "./src/design-system",
@@ -56,8 +52,6 @@ const importZones = [
       "Components can't import hooks. Pass the data and callbacks in as props.",
   },
   {
-    // Route handlers in app/api run on the server, so they are left out. So is
-    // the sign-in page, a server component that lists the demo customers.
     target: [
       ...CLIENT_FOLDERS,
       "./src/app/*.{ts,tsx}",

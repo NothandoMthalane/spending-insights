@@ -1,11 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// The tests run against an app that is already up: the Docker container in CI
-// and locally, or the private deployment in the release pipeline.
 const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 
-// Vercel's deployment protection blocks the private URL; this header lets the
-// release pipeline through. It is empty everywhere else.
 const BYPASS_SECRET = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 
 const PHONE = { width: 360, height: 800 };
@@ -20,8 +16,6 @@ export default defineConfig({
     : [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: BASE_URL,
-    // A trace records request headers, so none is kept when the bypass secret
-    // is in use; the report would otherwise carry it.
     trace: BYPASS_SECRET ? "off" : "retain-on-failure",
     extraHTTPHeaders: BYPASS_SECRET
       ? {
@@ -30,7 +24,6 @@ export default defineConfig({
         }
       : undefined,
   },
-  // Phone and desktop show different menus, so every journey runs at both.
   projects: [
     { name: "chromium-desktop", use: { ...devices["Desktop Chrome"] } },
     {

@@ -9,9 +9,6 @@ import { buildTransaction, createFakeSource } from "./fake-source";
 const AVAILABLE = { from: "2024-12-01", to: "2026-12-17" };
 const TODAY = "2026-12-17";
 
-// Two years of varied activity: several payments a day, some declined or
-// pending, a salary each month, and payments late at night that fall on the
-// next day in Johannesburg.
 function buildHistory(): Transaction[] {
   const history: Transaction[] = [];
   const days = countDays(AVAILABLE.from, AVAILABLE.to);

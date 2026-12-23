@@ -7,7 +7,6 @@ on:
 permissions:
   contents: read
 
-# Releases run one at a time. A second merge waits instead of cancelling the first.
 concurrency:
   group: release
   cancel-in-progress: false
@@ -42,7 +41,6 @@ jobs:
         run: npx --yes vercel@"$VERCEL_CLI_VERSION" build --prod --token "$VERCEL_TOKEN"
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      # --skip-domain makes a production build that is not live yet, so the build we test is the one we promote.
       - name: Deploy to a private URL
         id: deploy
         run: |
@@ -59,8 +57,6 @@ jobs:
           DEPLOY_URL: ${{ steps.deploy.outputs.url }}
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
 
-  # The same E2E tests as the pull request checks, run on the private build
-  # before it goes live.
   e2e:
     name: e2e
     needs: deploy
@@ -104,7 +100,6 @@ jobs:
         env:
           LIVE_URL: ${{ vars.LIVE_URL }}
 
-  # Tags only after the site is live, so a failed deploy never produces a version.
   version:
     name: version
     needs: promote
@@ -114,12 +109,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # semantic-release reads the tags and every commit since the last one.
           fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-      # Run through npx instead of installing it: its bundled npm carries high audit findings we don't use.
       - name: Tag and publish release notes
         run: npx --yes semantic-release@"$SEMANTIC_RELEASE_VERSION"
         env:

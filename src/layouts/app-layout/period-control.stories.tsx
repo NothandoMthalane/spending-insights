@@ -55,8 +55,6 @@ const request = (period?: PeriodInput) => ({
   variables: period ? { period } : {},
 });
 
-// The default story answers every request the control can make, so clicking
-// around in Storybook keeps working.
 const ALL_PERIODS = [
   { request: request(), result: { data: DECEMBER }, maxUsageCount: 99 },
   {

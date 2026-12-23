@@ -1,4 +1,3 @@
-/* Roles. Components use these names, never the palette. */
 :root {
   --page: var(--palette-gray-100);
   --card: var(--palette-white);
@@ -40,7 +39,6 @@
   --bar: var(--palette-blue-400);
   --up: var(--palette-red-400);
   --down: var(--palette-green-400);
-  /* Redeclared so the mix re-resolves against the dark values on any dark ancestor. */
   --line: color-mix(in srgb, var(--field) 25%, transparent);
   --tint: color-mix(in srgb, var(--primary) 12%, var(--card));
 }
