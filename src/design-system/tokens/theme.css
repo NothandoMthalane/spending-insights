@@ -1,5 +1,3 @@
-/* Tailwind utilities built from the semantic roles. `inline` keeps the
-   var() references live, so [data-theme="dark"] on any ancestor flips them. */
 @theme inline {
   --color-*: initial;
   --color-page: var(--page);

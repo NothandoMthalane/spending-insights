@@ -56,7 +56,6 @@ function PeriodControlContent() {
   if (!data) return <PeriodControlSkeleton />;
 
   const { period, me } = data;
-  // The server resolves the period; the UI only names what it was given.
   const title = period.month
     ? formatMonth(period.month)
     : selection && "range" in selection
@@ -85,8 +84,6 @@ function PeriodControlContent() {
   );
 }
 
-// Reading the URL's search params needs a Suspense boundary, or Next.js would
-// render the whole page on the client.
 export function PeriodControl() {
   return (
     <Suspense fallback={<PeriodControlSkeleton />}>

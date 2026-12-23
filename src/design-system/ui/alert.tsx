@@ -7,8 +7,6 @@ type AlertProps = {
   title: string;
   children?: React.ReactNode;
   tone?: "error" | "empty" | "info";
-  // Stacked and centred, for a whole page or panel (empty, not found, error).
-  // Inline is for a widget that failed inside a page.
   centered?: boolean;
   onRetry?: () => void;
   retryLabel?: string;
@@ -25,8 +23,6 @@ export function Alert({
   retryLabel = "Try again",
 }: AlertProps) {
   const Icon = ICONS[tone];
-  // Only the icon is red: the title stays in the normal text colour so the
-  // message is not carried by colour alone.
   const iconColour =
     tone === "error"
       ? "text-up"

@@ -1,7 +1,5 @@
 import { expect, type Page } from "@playwright/test";
 
-// Phone and desktop each have a "Main" nav; CSS hides one, and Playwright's
-// role queries skip hidden elements, so this is always the visible menu.
 export function mainMenu(page: Page) {
   return page.getByRole("navigation", { name: "Main" });
 }
@@ -9,7 +7,6 @@ export function mainMenu(page: Page) {
 export async function signInAsGuest(page: Page, path = "/sign-in") {
   await page.goto(path);
   await page.getByRole("button", { name: "Continue as guest" }).click();
-  // Wait for the redirect, so the caller's next goto doesn't race it.
   await page.waitForURL((url) => url.pathname !== "/sign-in");
 }
 

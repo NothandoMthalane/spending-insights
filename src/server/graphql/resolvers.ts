@@ -11,8 +11,6 @@ import { hasErrorCode } from "@/utils/errors";
 import { buildUnauthenticatedError, type GraphQLContext } from "./context";
 import { DateScalar, YearMonthScalar } from "./scalars";
 
-// Errors the caller can act on get a code. Anything else is left to the error
-// mask, which logs it and returns INTERNAL.
 function mapError(error: unknown): never {
   if (
     hasErrorCode(error, "INVALID_PERIOD") ||
@@ -23,8 +21,6 @@ function mapError(error: unknown): never {
       extensions: { code: "BAD_USER_INPUT" },
     });
   }
-  // A valid session for a customer who no longer exists: signing in again
-  // fixes it.
   if (hasErrorCode(error, "UNKNOWN_CUSTOMER")) {
     throw buildUnauthenticatedError();
   }
@@ -131,8 +127,6 @@ export const resolvers = {
       toMoney(summary.currency, summary.totalIncomeCents),
     averageDailySpend: (summary: SummaryParent) =>
       toMoney(summary.currency, summary.averageDailySpendCents),
-    // The comparison is read only when one of these is selected, so a failure
-    // reading the earlier range leaves the rest of the summary working.
     previousTotal: async (summary: SummaryParent) => {
       const comparison = await summary.comparison();
       return (

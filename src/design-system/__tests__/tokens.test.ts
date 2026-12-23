@@ -25,7 +25,6 @@ function blockBody(css: string, selector: string): string {
   return css.slice(start, css.indexOf("\n}", start));
 }
 
-// Colour roles only: type variables end in -size or -leading.
 function roleNames(css: string, selector: string): string[] {
   return [...blockBody(css, selector).matchAll(/^\s+--([\w-]+):/gm)]
     .map(([, name]) => name)

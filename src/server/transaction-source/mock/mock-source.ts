@@ -55,8 +55,6 @@ export function createMockSource(now: () => Date): TransactionSource {
     async getAccount(customerId): Promise<Account> {
       const customer = customerOf(customerId);
       const today = toJohannesburgDate(now());
-      // The current balance is stored, like a bank would return it. The
-      // available balance also counts the payments that haven't cleared.
       const pendingNet = transactionsOf(customerId)
         .filter((tx) => tx.status === "PENDING")
         .reduce((sum, tx) => sum + signed(tx), 0);
@@ -81,7 +79,6 @@ export function createMockSource(now: () => Date): TransactionSource {
         return date >= range.from && date <= range.to;
       });
 
-      // The cursor is the id of the last transaction on the previous page.
       let start = 0;
       if (after !== undefined) {
         const index = inRange.findIndex((tx) => tx.id === after);

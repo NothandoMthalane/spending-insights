@@ -2,9 +2,6 @@
 
 import { PageError } from "@/components/page-error";
 
-// Catches crashes outside the (app) group, such as sign-in, and in the (app)
-// layout itself, so it has no menu. Errors in the root layout go to Next's
-// global error.
 export default function ErrorPage({
   retry,
 }: {
