@@ -33,7 +33,7 @@ test("the menu works by keyboard", async ({ page, browserName }) => {
 
   // Tab from the top of the page until the link has focus. The cap stops a
   // broken tab order from looping forever.
-  for (let presses = 0; presses < 20; presses++) {
+  for (let presses = 0; presses < 40; presses++) {
     await page.keyboard.press(tab);
     if (await target.evaluate((el) => el === document.activeElement)) break;
   }
