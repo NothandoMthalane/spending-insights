@@ -9,8 +9,6 @@ const PAGE_SIZE_LIMIT = 100;
 
 let nextId = 0;
 
-// A transaction at noon in Johannesburg on the given date, unless occurredAt
-// is set.
 export function buildTransaction(
   date: string,
   amountCents: number,
@@ -33,9 +31,6 @@ export function buildTransaction(
   };
 }
 
-// An in-memory source that behaves like the real interface: filters by
-// transaction date in Johannesburg, newest first, at most 100 a page. It
-// records every range it was asked for.
 export function createFakeSource(transactions: Transaction[]) {
   const requests: DateRange[] = [];
   const sorted = [...transactions].sort((a, b) =>

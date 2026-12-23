@@ -6,7 +6,6 @@ type CategoryIconProps = {
   size?: "default" | "large";
 };
 
-// Decorative: the category name is always shown beside it as text.
 export function CategoryIcon({
   icon: Icon,
   size = "default",

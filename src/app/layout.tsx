@@ -15,8 +15,6 @@ export const metadata: Metadata = {
   title: "Spending Insights",
 };
 
-// Lets the page use the full screen on phones with a home indicator; the
-// bottom menu pads itself clear of it.
 export const viewport: Viewport = { viewportFit: "cover" };
 
 export default function RootLayout({
