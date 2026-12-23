@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import type { Transaction } from "@/server/transaction-source/types";
 import { addDays, countDays } from "@/utils/dates";
 import { resolvePeriod, type PeriodInput } from "../periods";
+import { getSpendingInsights } from "../insights";
 import { getSpendingSummary } from "../summary";
 import { getSpendingTrend } from "../trend";
-import { buildTransaction, createFakeSource } from "./fake-source";
+import { buildTransaction, CATEGORIES, createFakeSource } from "./fake-source";
 
 const AVAILABLE = { from: "2024-12-01", to: "2026-12-17" };
 const TODAY = "2026-12-17";
@@ -17,7 +18,11 @@ function buildHistory(): Transaction[] {
   const days = countDays(AVAILABLE.from, AVAILABLE.to);
   for (let index = 0; index < days; index += 1) {
     const date = addDays(AVAILABLE.from, index);
-    history.push(buildTransaction(date, 1_000 + ((index * 7_919) % 50_000)));
+    history.push(
+      buildTransaction(date, 1_000 + ((index * 7_919) % 50_000), {
+        categoryId: CATEGORIES[index % 4].id,
+      }),
+    );
     if (index % 3 === 0) {
       history.push(
         buildTransaction(date, 333 + index, {
@@ -74,5 +79,34 @@ describe("trend points add up to the summary total", () => {
     );
     expect(summary.totalSpentCents).toBeGreaterThan(0);
     expect(trendTotal).toBe(summary.totalSpentCents);
+  });
+});
+
+describe("category totals add up to the summary total", () => {
+  const { source } = createFakeSource(buildHistory());
+
+  it.each<[string, PeriodInput]>([
+    ["the current month", { month: "2026-12" }],
+    ["the last 12 months", { range: "LAST_12_MONTHS" }],
+    ["a custom range", { custom: { from: "2025-03-13", to: "2025-05-02" } }],
+  ])("for %s", async (_label, input) => {
+    const period = resolvePeriod(input, AVAILABLE, TODAY);
+
+    const [summary, insights] = await Promise.all([
+      getSpendingSummary(source, "cus_1", period),
+      getSpendingInsights(source, "cus_1", period),
+    ]);
+
+    const categoryTotal = insights.categories.reduce(
+      (sum, item) => sum + item.spentCents,
+      0,
+    );
+    const paymentCount = insights.categories.reduce(
+      (sum, item) => sum + item.paymentCount,
+      0,
+    );
+    expect(insights.categories.length).toBeGreaterThan(1);
+    expect(categoryTotal).toBe(summary.totalSpentCents);
+    expect(paymentCount).toBe(summary.paymentCount);
   });
 });

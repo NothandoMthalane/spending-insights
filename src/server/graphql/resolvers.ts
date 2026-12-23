@@ -1,5 +1,10 @@
 import "server-only";
 import { GraphQLError } from "graphql";
+import {
+  getSpendingInsights,
+  type CategoryChange,
+  type SpendingInsights,
+} from "@/server/spending/insights";
 import { resolvePeriod, type PeriodInput } from "@/server/spending/periods";
 import {
   getSpendingSummary,
@@ -41,6 +46,16 @@ const toMoney = (currency: Currency, amountCents: number) => ({
 type PeriodArgs = { period?: PeriodInput | null };
 
 type SummaryParent = SpendingSummary & { currency: Currency };
+
+type InsightsParent = SpendingInsights & { currency: Currency };
+
+const toCategoryChange = (currency: Currency, change: CategoryChange) => ({
+  category: change.category,
+  spent: toMoney(currency, change.spentCents),
+  previousSpent: toMoney(currency, change.previousSpentCents),
+  change: toMoney(currency, change.changeCents),
+  changePercent: change.changePercent,
+});
 
 async function readPeriod(args: PeriodArgs, context: GraphQLContext) {
   const account = await context.source.getAccount(context.customerId);
@@ -110,6 +125,24 @@ export const resolvers = {
         return mapError(error);
       }
     },
+
+    spendingInsights: async (
+      _parent: unknown,
+      args: PeriodArgs,
+      context: GraphQLContext,
+    ): Promise<InsightsParent> => {
+      try {
+        const { account, period } = await readPeriod(args, context);
+        const insights = await getSpendingInsights(
+          context.source,
+          context.customerId,
+          period,
+        );
+        return { ...insights, currency: account.currency };
+      } catch (error) {
+        return mapError(error);
+      }
+    },
   },
 
   Customer: {
@@ -145,5 +178,41 @@ export const resolvers = {
     },
     changePercent: async (summary: SummaryParent) =>
       (await summary.comparison())?.changePercent ?? null,
+  },
+
+  SpendingInsights: {
+    categories: (insights: InsightsParent) =>
+      insights.categories.map((item) => ({
+        category: item.category,
+        spent: toMoney(insights.currency, item.spentCents),
+        sharePercent: item.sharePercent,
+        paymentCount: item.paymentCount,
+      })),
+    main: async (insights: InsightsParent) => {
+      const { main } = await insights.changes();
+      return (
+        main && {
+          direction: main.direction,
+          change:
+            main.changeCents === null
+              ? null
+              : toMoney(insights.currency, main.changeCents),
+          category: main.category,
+          categoryChange:
+            main.categoryChangeCents === null
+              ? null
+              : toMoney(insights.currency, main.categoryChangeCents),
+          isMainCause: main.isMainCause,
+        }
+      );
+    },
+    biggestRises: async (insights: InsightsParent) =>
+      (await insights.changes()).biggestRises?.map((change) =>
+        toCategoryChange(insights.currency, change),
+      ) ?? null,
+    biggestFalls: async (insights: InsightsParent) =>
+      (await insights.changes()).biggestFalls?.map((change) =>
+        toCategoryChange(insights.currency, change),
+      ) ?? null,
   },
 };

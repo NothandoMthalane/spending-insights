@@ -336,7 +336,33 @@ describe("spending", () => {
     };
   }
 
-  it.each([SUMMARY_QUERY, TREND_QUERY])(
+  const INSIGHTS_QUERY = `query ($period: PeriodInput) {
+    spendingInsights(period: $period) {
+      categories {
+        category { id name }
+        spent { amountCents currency }
+        sharePercent
+        paymentCount
+      }
+      main {
+        direction
+        change { amountCents }
+        category { id }
+        categoryChange { amountCents }
+        isMainCause
+      }
+      biggestRises {
+        category { id }
+        spent { amountCents }
+        previousSpent { amountCents }
+        change { amountCents }
+        changePercent
+      }
+      biggestFalls { category { id } }
+    }
+  }`;
+
+  it.each([SUMMARY_QUERY, TREND_QUERY, INSIGHTS_QUERY])(
     "requires a session",
     async (document) => {
       const { body } = await setup().query(document, { cookie: null });
@@ -392,7 +418,7 @@ describe("spending", () => {
     });
   });
 
-  it.each([SUMMARY_QUERY, TREND_QUERY])(
+  it.each([SUMMARY_QUERY, TREND_QUERY, INSIGHTS_QUERY])(
     "returns BAD_USER_INPUT for a period with no data",
     async (document) => {
       const { body } = await setup().query(document, {
@@ -459,5 +485,96 @@ describe("spending", () => {
     );
     expect(body.data.spendingSummary.totalSpent.amountCents).toBeGreaterThan(0);
     expect(trendTotal).toBe(body.data.spendingSummary.totalSpent.amountCents);
+  });
+
+  it("gives the default period's insights in cents", async () => {
+    const { body } = await setup({ source: fixedSource() }).query(
+      INSIGHTS_QUERY,
+    );
+
+    expect(body.errors).toBeUndefined();
+    expect(body.data.spendingInsights).toEqual({
+      categories: [
+        {
+          category: { id: "groceries", name: "Groceries" },
+          spent: { amountCents: 12_500, currency: "ZAR" },
+          sharePercent: 100,
+          paymentCount: 2,
+        },
+      ],
+      main: {
+        direction: "UP",
+        change: { amountCents: 2_500 },
+        category: { id: "groceries" },
+        categoryChange: { amountCents: 2_500 },
+        isMainCause: true,
+      },
+      biggestRises: [
+        {
+          category: { id: "groceries" },
+          spent: { amountCents: 12_500 },
+          previousSpent: { amountCents: 10_000 },
+          change: { amountCents: 2_500 },
+          changePercent: 25,
+        },
+      ],
+      biggestFalls: [],
+    });
+  });
+
+  it("names the largest category when there is no earlier data", async () => {
+    const { body } = await setup().query(INSIGHTS_QUERY, {
+      variables: { period: { month: "2024-12" } },
+    });
+
+    expect(body.errors).toBeUndefined();
+    const { categories, main, biggestRises, biggestFalls } =
+      body.data.spendingInsights;
+    expect(main).toEqual({
+      direction: null,
+      change: null,
+      category: { id: categories[0].category.id },
+      categoryChange: null,
+      isMainCause: false,
+    });
+    expect(biggestRises).toBeNull();
+    expect(biggestFalls).toBeNull();
+  });
+
+  it("fails only the changes when the earlier data can't be read", async () => {
+    const { body } = await setup().query(INSIGHTS_QUERY, {
+      customerId: SERVICE_PROBLEM,
+    });
+
+    expect(body.data.spendingInsights.categories.length).toBeGreaterThan(0);
+    expect(body.data.spendingInsights).toMatchObject({
+      main: null,
+      biggestRises: null,
+      biggestFalls: null,
+    });
+    expect(body.errors.map((error: { path: string[] }) => error.path)).toEqual([
+      ["spendingInsights", "main"],
+      ["spendingInsights", "biggestRises"],
+      ["spendingInsights", "biggestFalls"],
+    ]);
+    expect(new Set(codesOf(body))).toEqual(new Set(["INTERNAL"]));
+  });
+
+  it("adds category totals up to the summary total", async () => {
+    const { body } = await setup().query(
+      `{
+        spendingSummary { totalSpent { amountCents } }
+        spendingInsights { categories { spent { amountCents } } }
+      }`,
+    );
+
+    const categoryTotal = body.data.spendingInsights.categories.reduce(
+      (sum: number, item: { spent: { amountCents: number } }) =>
+        sum + item.spent.amountCents,
+      0,
+    );
+    expect(categoryTotal).toBe(
+      body.data.spendingSummary.totalSpent.amountCents,
+    );
   });
 });
