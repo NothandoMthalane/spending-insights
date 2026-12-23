@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import type { CategoryChange } from "../types";
-import { buildChangesState } from "../utils/changes";
+import { buildSpendingChangesState } from "../utils/spending-changes";
 import { SpendingChanges } from "./spending-changes";
 
 const PHONE = { viewport: { value: "360px-740px" } };
@@ -34,7 +34,7 @@ const FALLS = [
 ];
 
 const buildReady = (rises: CategoryChange[], falls: CategoryChange[]) =>
-  buildChangesState({
+  buildSpendingChangesState({
     changes: {
       period: { comparisonRange: { from: "2026-11-01", to: "2026-11-17" } },
       spendingInsights: { biggestRises: rises, biggestFalls: falls },

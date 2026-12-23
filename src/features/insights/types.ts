@@ -10,7 +10,7 @@ export type CategorySpending =
 
 export type CategoryChange = CategoryChangeFieldsFragment;
 
-export type ChangesResult = {
+export type SpendingChangesResult = {
   changes?: SpendingChangesQuery;
   period: PeriodSelection | null;
   refreshing: boolean;
@@ -27,7 +27,7 @@ export type ChangeRow = {
   percent: string;
 };
 
-export type ChangesState =
+export type SpendingChangesState =
   | { status: "loading" }
   | { status: "error"; onRetry: () => void }
   | { status: "bad-period" }

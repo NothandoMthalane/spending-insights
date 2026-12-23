@@ -12,7 +12,7 @@ import { CategoryCard } from "./components/category-card";
 import { SpendingChanges } from "./components/spending-changes";
 import type { CategoryView } from "./types";
 import { buildCategoryState } from "./utils/categories";
-import { buildChangesState } from "./utils/changes";
+import { buildSpendingChangesState } from "./utils/spending-changes";
 
 function PeriodSections({
   view,
@@ -26,7 +26,7 @@ function PeriodSections({
   const changesQuery = useQuery(SpendingChangesDocument, { variables });
   const categoriesQuery = useQuery(CategorySpendingDocument, { variables });
 
-  const changes = buildChangesState({
+  const changes = buildSpendingChangesState({
     changes: changesQuery.data ?? changesQuery.previousData,
     period,
     refreshing: changesQuery.loading,

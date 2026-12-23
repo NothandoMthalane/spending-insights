@@ -9,7 +9,7 @@ import type { PeriodSelection } from "@/utils/period-params";
 
 export type Account = AccountBalanceQuery["me"]["account"];
 
-export type Summary = SpendingSummaryQuery["spendingSummary"];
+export type SpendingSummary = SpendingSummaryQuery["spendingSummary"];
 
 export type Trend = SpendingTrendQuery["spendingTrend"];
 
@@ -19,8 +19,8 @@ export type BalanceResult = {
   retry: () => void;
 };
 
-export type SummaryResult = {
-  summary?: Summary;
+export type SpendingSummaryResult = {
+  summary?: SpendingSummary;
   refreshing: boolean;
   error?: Error;
   retry: () => void;
@@ -43,14 +43,18 @@ export type BalanceState =
       currentCents: number;
     };
 
-export type Figure = { label: string; value: string | null; income?: boolean };
+export type SpendingFigure = {
+  label: string;
+  value: string | null;
+  income?: boolean;
+};
 
-export type FiguresState =
+export type SpendingFiguresState =
   | { status: "loading" }
   | { status: "error"; onRetry: () => void }
   | { status: "bad-period" }
   | { status: "empty" }
-  | { status: "ready"; figures: Figure[]; refreshing: boolean };
+  | { status: "ready"; figures: SpendingFigure[]; refreshing: boolean };
 
 export type TrendView = "chart" | "table";
 
@@ -76,7 +80,7 @@ export type TrendState =
       refreshing: boolean;
     };
 
-export type InsightResult = {
+export type MainInsightResult = {
   insight?: MainInsightQuery;
   period: PeriodSelection | null;
   refreshing: boolean;
@@ -84,7 +88,7 @@ export type InsightResult = {
   retry: () => void;
 };
 
-export type InsightState =
+export type MainInsightState =
   | { status: "loading" }
   | { status: "error"; onRetry: () => void }
   | { status: "bad-period" }

@@ -6,11 +6,15 @@ import {
   SpendingTrendDocument,
 } from "@/__generated__/graphql";
 import { parsePeriodParams } from "@/utils/period-params";
-import type { InsightResult, SummaryResult, TrendResult } from "../types";
+import type {
+  MainInsightResult,
+  SpendingSummaryResult,
+  TrendResult,
+} from "../types";
 
 export function usePeriodSpending(): {
-  insight: InsightResult;
-  summary: SummaryResult;
+  insight: MainInsightResult;
+  summary: SpendingSummaryResult;
   trend: TrendResult;
 } {
   const selection = parsePeriodParams(useSearchParams());

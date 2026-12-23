@@ -1,8 +1,15 @@
 import { formatMoneyRounded } from "@/utils/money";
-import type { Figure, FiguresState, Summary, SummaryResult } from "../types";
+import type {
+  SpendingFigure,
+  SpendingFiguresState,
+  SpendingSummary,
+  SpendingSummaryResult,
+} from "../types";
 import { isBadPeriodError } from "@/utils/is-bad-period-error";
 
-export function buildFigures(summary?: Summary): Figure[] {
+export function buildSpendingFigures(
+  summary?: SpendingSummary,
+): SpendingFigure[] {
   return [
     {
       label: "Money in",
@@ -30,12 +37,12 @@ export function buildFigures(summary?: Summary): Figure[] {
   ];
 }
 
-export function buildFiguresState({
+export function buildSpendingFiguresState({
   summary,
   refreshing,
   error,
   retry,
-}: SummaryResult): FiguresState {
+}: SpendingSummaryResult): SpendingFiguresState {
   if (error) {
     return isBadPeriodError(error)
       ? { status: "bad-period" }
@@ -45,5 +52,9 @@ export function buildFiguresState({
   if (summary.paymentCount === 0 && summary.totalIncome.amountCents === 0) {
     return { status: "empty" };
   }
-  return { status: "ready", figures: buildFigures(summary), refreshing };
+  return {
+    status: "ready",
+    figures: buildSpendingFigures(summary),
+    refreshing,
+  };
 }

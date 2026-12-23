@@ -2,12 +2,12 @@ import { Alert } from "@/design-system/ui/alert";
 import { Card } from "@/design-system/ui/card";
 import { Skeleton } from "@/design-system/ui/skeleton";
 import { cn } from "@/utils/cn";
-import type { Figure, FiguresState } from "../types";
-import { buildFigures } from "../utils/figures";
+import type { SpendingFigure, SpendingFiguresState } from "../types";
+import { buildSpendingFigures } from "../utils/spending-figures";
 
 const HEADING_ID = "spending-figures-heading";
 
-function FiguresList({ figures }: { figures: Figure[] }) {
+function SpendingFiguresList({ figures }: { figures: SpendingFigure[] }) {
   return (
     <dl className="grid grid-cols-2 gap-3 desktop:grid-cols-4 desktop:gap-5">
       {figures.map((figure) => (
@@ -27,7 +27,7 @@ function FiguresList({ figures }: { figures: Figure[] }) {
   );
 }
 
-function Message({ state }: { state: FiguresState }) {
+function Message({ state }: { state: SpendingFiguresState }) {
   if (state.status === "error") {
     return (
       <Alert title="Couldn't load your figures" onRetry={state.onRetry}>
@@ -49,7 +49,7 @@ function Message({ state }: { state: FiguresState }) {
   );
 }
 
-export function SpendingFigures({ state }: { state: FiguresState }) {
+export function SpendingFigures({ state }: { state: SpendingFiguresState }) {
   const loading = state.status === "loading";
   const busy = loading || (state.status === "ready" && state.refreshing);
 
@@ -60,8 +60,10 @@ export function SpendingFigures({ state }: { state: FiguresState }) {
       </h2>
       {loading ? <p className="sr-only">Loading your figures</p> : null}
       {loading || state.status === "ready" ? (
-        <FiguresList
-          figures={state.status === "ready" ? state.figures : buildFigures()}
+        <SpendingFiguresList
+          figures={
+            state.status === "ready" ? state.figures : buildSpendingFigures()
+          }
         />
       ) : (
         <Card>

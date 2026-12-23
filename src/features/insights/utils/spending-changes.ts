@@ -5,8 +5,8 @@ import type { PeriodSelection } from "@/utils/period-params";
 import type {
   CategoryChange,
   ChangeRow,
-  ChangesResult,
-  ChangesState,
+  SpendingChangesResult,
+  SpendingChangesState,
 } from "../types";
 import { buildCategoryHref } from "./categories";
 
@@ -40,13 +40,13 @@ function buildChangeRows(
   );
 }
 
-export function buildChangesState({
+export function buildSpendingChangesState({
   changes,
   period,
   refreshing,
   error,
   retry,
-}: ChangesResult): ChangesState {
+}: SpendingChangesResult): SpendingChangesState {
   if (error) {
     return isBadPeriodError(error)
       ? { status: "bad-period" }

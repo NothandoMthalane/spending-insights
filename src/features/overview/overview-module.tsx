@@ -10,8 +10,8 @@ import { TrendCard } from "./components/trend-card";
 import { usePeriodSpending } from "./hooks/use-period-spending";
 import type { BalanceResult, TrendView } from "./types";
 import { buildBalanceState } from "./utils/balance";
-import { buildFiguresState } from "./utils/figures";
-import { buildInsightState } from "./utils/main-insight";
+import { buildSpendingFiguresState } from "./utils/spending-figures";
+import { buildMainInsightState } from "./utils/main-insight";
 import { buildTrendState } from "./utils/trend";
 
 function useAccountBalance(): BalanceResult {
@@ -34,8 +34,8 @@ function PeriodSections({
 
   return (
     <>
-      <MainInsightCard state={buildInsightState(insight)} />
-      <SpendingFigures state={buildFiguresState(summary)} />
+      <MainInsightCard state={buildMainInsightState(insight)} />
+      <SpendingFigures state={buildSpendingFiguresState(summary)} />
       <TrendCard
         state={buildTrendState(trend)}
         view={view}
