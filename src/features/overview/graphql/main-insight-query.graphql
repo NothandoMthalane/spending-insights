@@ -1,0 +1,29 @@
+query MainInsight($period: PeriodInput) {
+  period(period: $period) {
+    month
+    range {
+      from
+      to
+    }
+    comparisonRange {
+      from
+      to
+    }
+  }
+  spendingInsights(period: $period) {
+    main {
+      direction
+      change {
+        amountCents
+      }
+      category {
+        id
+        name
+      }
+      categoryChange {
+        amountCents
+      }
+      isMainCause
+    }
+  }
+}

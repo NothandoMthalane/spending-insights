@@ -1,8 +1,11 @@
 import type {
   AccountBalanceQuery,
+  ChangeDirection,
+  MainInsightQuery,
   SpendingSummaryQuery,
   SpendingTrendQuery,
 } from "@/__generated__/graphql";
+import type { PeriodSelection } from "@/utils/period-params";
 
 export type Account = AccountBalanceQuery["me"]["account"];
 
@@ -70,5 +73,27 @@ export type TrendState =
       column: string;
       rows: TrendRow[];
       summary: string;
+      refreshing: boolean;
+    };
+
+export type InsightResult = {
+  insight?: MainInsightQuery;
+  period: PeriodSelection | null;
+  refreshing: boolean;
+  error?: Error;
+  retry: () => void;
+};
+
+export type InsightState =
+  | { status: "loading" }
+  | { status: "error"; onRetry: () => void }
+  | { status: "bad-period" }
+  | { status: "empty" }
+  | {
+      status: "ready";
+      direction: ChangeDirection | null;
+      headline: string;
+      detail: string | null;
+      href: string;
       refreshing: boolean;
     };

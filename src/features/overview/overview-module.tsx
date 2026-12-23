@@ -1,7 +1,12 @@
 "use client";
 
+import { useQuery } from "@apollo/client/react";
+import { useSearchParams } from "next/navigation";
 import { Suspense, useState, type ReactNode } from "react";
+import { MainInsightDocument } from "@/__generated__/graphql";
+import { parsePeriodParams } from "@/utils/period-params";
 import { BalanceHeader } from "./components/balance-header";
+import { MainInsightCard } from "./components/main-insight-card";
 import { SpendingFigures } from "./components/spending-figures";
 import { TrendCard } from "./components/trend-card";
 import { useAccountBalance } from "./hooks/use-account-balance";
@@ -10,6 +15,7 @@ import { useSpendingTrend } from "./hooks/use-spending-trend";
 import type { TrendView } from "./types";
 import { buildBalanceState } from "./utils/balance";
 import { buildFiguresState } from "./utils/figures";
+import { buildInsightState } from "./utils/main-insight";
 import { buildTrendState } from "./utils/trend";
 
 function PeriodSections({
@@ -19,11 +25,23 @@ function PeriodSections({
   view: TrendView;
   onToggleView: () => void;
 }) {
+  const period = parsePeriodParams(useSearchParams());
+  const insightQuery = useQuery(MainInsightDocument, {
+    variables: period ? { period } : {},
+  });
+  const insight = buildInsightState({
+    insight: insightQuery.data ?? insightQuery.previousData,
+    period,
+    refreshing: insightQuery.loading,
+    error: insightQuery.error,
+    retry: () => void insightQuery.refetch().catch(() => {}),
+  });
   const figures = buildFiguresState(useSpendingSummary());
   const trend = buildTrendState(useSpendingTrend());
 
   return (
     <>
+      <MainInsightCard state={insight} />
       <SpendingFigures state={figures} />
       <TrendCard state={trend} view={view} onToggleView={onToggleView} />
     </>
@@ -46,6 +64,7 @@ export function OverviewModule({
       <Suspense
         fallback={
           <>
+            <MainInsightCard state={{ status: "loading" }} />
             <SpendingFigures state={{ status: "loading" }} />
             <TrendCard
               state={{ status: "loading" }}
