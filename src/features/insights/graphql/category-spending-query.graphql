@@ -1,0 +1,15 @@
+query CategorySpending($period: PeriodInput) {
+  spendingInsights(period: $period) {
+    categories {
+      category {
+        id
+        name
+      }
+      spent {
+        amountCents
+      }
+      sharePercent
+      paymentCount
+    }
+  }
+}

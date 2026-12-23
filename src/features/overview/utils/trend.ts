@@ -8,7 +8,7 @@ import {
 } from "@/utils/dates";
 import { formatMoneyRounded } from "@/utils/money";
 import type { Trend, TrendResult, TrendRow, TrendState } from "../types";
-import { isBadPeriodError } from "./is-bad-period-error";
+import { isBadPeriodError } from "@/utils/is-bad-period-error";
 
 export const TREND_TITLES = {
   DAY: "Spending by day",

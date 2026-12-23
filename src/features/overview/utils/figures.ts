@@ -1,6 +1,6 @@
 import { formatMoneyRounded } from "@/utils/money";
 import type { Figure, FiguresState, Summary, SummaryResult } from "../types";
-import { isBadPeriodError } from "./is-bad-period-error";
+import { isBadPeriodError } from "@/utils/is-bad-period-error";
 
 export function buildFigures(summary?: Summary): Figure[] {
   return [
