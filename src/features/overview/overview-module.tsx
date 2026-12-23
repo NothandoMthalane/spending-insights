@@ -1,16 +1,25 @@
 "use client";
 
+import { useQuery } from "@apollo/client/react";
 import { Suspense, useState, type ReactNode } from "react";
+import { AccountBalanceDocument } from "@/__generated__/graphql";
 import { BalanceHeader } from "./components/balance-header";
 import { SpendingFigures } from "./components/spending-figures";
 import { TrendCard } from "./components/trend-card";
-import { useAccountBalance } from "./hooks/use-account-balance";
-import { useSpendingSummary } from "./hooks/use-spending-summary";
-import { useSpendingTrend } from "./hooks/use-spending-trend";
-import type { TrendView } from "./types";
+import { usePeriodSpending } from "./hooks/use-period-spending";
+import type { BalanceResult, TrendView } from "./types";
 import { buildBalanceState } from "./utils/balance";
 import { buildFiguresState } from "./utils/figures";
 import { buildTrendState } from "./utils/trend";
+
+function useAccountBalance(): BalanceResult {
+  const { data, error, refetch } = useQuery(AccountBalanceDocument);
+  return {
+    account: data?.me.account,
+    error,
+    retry: () => void refetch().catch(() => {}),
+  };
+}
 
 function PeriodSections({
   view,
@@ -19,13 +28,16 @@ function PeriodSections({
   view: TrendView;
   onToggleView: () => void;
 }) {
-  const figures = buildFiguresState(useSpendingSummary());
-  const trend = buildTrendState(useSpendingTrend());
+  const { summary, trend } = usePeriodSpending();
 
   return (
     <>
-      <SpendingFigures state={figures} />
-      <TrendCard state={trend} view={view} onToggleView={onToggleView} />
+      <SpendingFigures state={buildFiguresState(summary)} />
+      <TrendCard
+        state={buildTrendState(trend)}
+        view={view}
+        onToggleView={onToggleView}
+      />
     </>
   );
 }
