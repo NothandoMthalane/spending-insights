@@ -83,3 +83,57 @@ it("builds a sign-in path that returns to the current page", () => {
     "/sign-in?returnTo=%2Ftransactions%3Fsearch%3Dcoffee%26page%3D2",
   );
 });
+
+it("keeps the fields each query asked for on shared period and insights objects", () => {
+  const { cache } = buildApolloClient();
+  const categoriesQuery = gql`
+    query Categories {
+      period {
+        month
+      }
+      spendingInsights {
+        categories {
+          paymentCount
+        }
+      }
+    }
+  `;
+  const changesQuery = gql`
+    query Changes {
+      period {
+        comparisonRange {
+          from
+        }
+      }
+      spendingInsights {
+        biggestRises {
+          changePercent
+        }
+      }
+    }
+  `;
+  const categories = {
+    period: { __typename: "ResolvedPeriod", month: "2026-12" },
+    spendingInsights: {
+      __typename: "SpendingInsights",
+      categories: [{ __typename: "CategorySpending", paymentCount: 3 }],
+    },
+  };
+
+  cache.writeQuery({ query: categoriesQuery, data: categories });
+  cache.writeQuery({
+    query: changesQuery,
+    data: {
+      period: {
+        __typename: "ResolvedPeriod",
+        comparisonRange: { __typename: "DateRange", from: "2026-11-01" },
+      },
+      spendingInsights: {
+        __typename: "SpendingInsights",
+        biggestRises: [{ __typename: "CategoryChange", changePercent: 12 }],
+      },
+    },
+  });
+
+  expect(cache.readQuery({ query: categoriesQuery })).toEqual(categories);
+});

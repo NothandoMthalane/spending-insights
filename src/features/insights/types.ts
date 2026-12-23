@@ -1,8 +1,44 @@
-import type { CategorySpendingQuery } from "@/__generated__/graphql";
+import type {
+  CategoryChangeFieldsFragment,
+  CategorySpendingQuery,
+  SpendingChangesQuery,
+} from "@/__generated__/graphql";
 import type { PeriodSelection } from "@/utils/period-params";
 
 export type CategorySpending =
   CategorySpendingQuery["spendingInsights"]["categories"][number];
+
+export type CategoryChange = CategoryChangeFieldsFragment;
+
+export type ChangesResult = {
+  changes?: SpendingChangesQuery;
+  period: PeriodSelection | null;
+  refreshing: boolean;
+  error?: Error;
+  retry: () => void;
+};
+
+export type ChangeRow = {
+  id: string;
+  name: string;
+  href: string;
+  amounts: string;
+  change: string;
+  percent: string;
+};
+
+export type ChangesState =
+  | { status: "loading" }
+  | { status: "error"; onRetry: () => void }
+  | { status: "bad-period" }
+  | { status: "nothing-to-compare" }
+  | {
+      status: "ready";
+      comparedWith: string;
+      rises: ChangeRow[];
+      falls: ChangeRow[];
+      refreshing: boolean;
+    };
 
 export type CategoryResult = {
   categories?: CategorySpending[];

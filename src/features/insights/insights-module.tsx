@@ -3,11 +3,16 @@
 import { useQuery } from "@apollo/client/react";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState, type ReactNode } from "react";
-import { CategorySpendingDocument } from "@/__generated__/graphql";
+import {
+  CategorySpendingDocument,
+  SpendingChangesDocument,
+} from "@/__generated__/graphql";
 import { parsePeriodParams } from "@/utils/period-params";
 import { CategoryCard } from "./components/category-card";
+import { SpendingChanges } from "./components/spending-changes";
 import type { CategoryView } from "./types";
 import { buildCategoryState } from "./utils/categories";
+import { buildChangesState } from "./utils/changes";
 
 function PeriodSections({
   view,
@@ -17,20 +22,35 @@ function PeriodSections({
   onToggleView: () => void;
 }) {
   const period = parsePeriodParams(useSearchParams());
-  const { data, previousData, loading, error, refetch } = useQuery(
-    CategorySpendingDocument,
-    { variables: period ? { period } : {} },
-  );
-  const categories = buildCategoryState({
-    categories: (data ?? previousData)?.spendingInsights.categories,
+  const variables = period ? { period } : {};
+  const changesQuery = useQuery(SpendingChangesDocument, { variables });
+  const categoriesQuery = useQuery(CategorySpendingDocument, { variables });
+
+  const changes = buildChangesState({
+    changes: changesQuery.data ?? changesQuery.previousData,
     period,
-    refreshing: loading,
-    error,
-    retry: () => void refetch().catch(() => {}),
+    refreshing: changesQuery.loading,
+    error: changesQuery.error,
+    retry: () => void changesQuery.refetch().catch(() => {}),
+  });
+  const categories = buildCategoryState({
+    categories: (categoriesQuery.data ?? categoriesQuery.previousData)
+      ?.spendingInsights.categories,
+    period,
+    refreshing: categoriesQuery.loading,
+    error: categoriesQuery.error,
+    retry: () => void categoriesQuery.refetch().catch(() => {}),
   });
 
   return (
-    <CategoryCard state={categories} view={view} onToggleView={onToggleView} />
+    <>
+      <SpendingChanges state={changes} />
+      <CategoryCard
+        state={categories}
+        view={view}
+        onToggleView={onToggleView}
+      />
+    </>
   );
 }
 
@@ -51,11 +71,14 @@ export function InsightsModule({
       {periodControl}
       <Suspense
         fallback={
-          <CategoryCard
-            state={{ status: "loading" }}
-            view={view}
-            onToggleView={toggleView}
-          />
+          <>
+            <SpendingChanges state={{ status: "loading" }} />
+            <CategoryCard
+              state={{ status: "loading" }}
+              view={view}
+              onToggleView={toggleView}
+            />
+          </>
         }
       >
         <PeriodSections view={view} onToggleView={toggleView} />
