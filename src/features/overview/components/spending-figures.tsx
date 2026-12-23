@@ -2,57 +2,25 @@ import { Alert } from "@/design-system/ui/alert";
 import { Card } from "@/design-system/ui/card";
 import { Skeleton } from "@/design-system/ui/skeleton";
 import { cn } from "@/utils/cn";
-import { formatMoneyRounded } from "@/utils/money";
-
-export type Figures = {
-  incomeCents: number;
-  spentCents: number;
-  averageDailyCents: number;
-  paymentCount: number;
-};
-
-export type FiguresState =
-  | { status: "loading" }
-  | { status: "error"; onRetry: () => void }
-  | { status: "bad-period" }
-  | { status: "empty" }
-  | { status: "ready"; figures: Figures; refreshing: boolean };
+import type { Figure, FiguresState } from "../types";
+import { buildFigures } from "../utils/figures";
 
 const HEADING_ID = "spending-figures-heading";
 
-type Figure = { label: string; value: string | null; className?: string };
-
-function buildFigures(figures: Figures | null): Figure[] {
-  return [
-    {
-      label: "Money in",
-      value: figures && formatMoneyRounded(figures.incomeCents),
-      className: "text-down",
-    },
-    {
-      label: "Money out",
-      value: figures && formatMoneyRounded(figures.spentCents),
-    },
-    {
-      label: "Average per day",
-      value: figures && formatMoneyRounded(figures.averageDailyCents),
-    },
-    {
-      label: "Payments",
-      value: figures && String(figures.paymentCount),
-    },
-  ];
-}
-
-function FiguresList({ figures }: { figures: Figures | null }) {
+function FiguresList({ figures }: { figures: Figure[] }) {
   return (
     <dl className="grid grid-cols-2 gap-3 desktop:grid-cols-4 desktop:gap-5">
-      {buildFigures(figures).map(({ label, value, className }) => (
-        <Card key={label}>
-          <dt className="text-small text-muted">{label}</dt>
+      {figures.map((figure) => (
+        <Card key={figure.label}>
+          <dt className="text-small text-muted">{figure.label}</dt>
           {/* The skeleton fills the value's own line, so nothing moves. */}
-          <dd className={cn("mt-0.5 text-h2", value && className)}>
-            {value ?? <Skeleton className="h-lh w-24" />}
+          <dd
+            className={cn(
+              "mt-0.5 text-h2",
+              figure.value && figure.income && "text-down",
+            )}
+          >
+            {figure.value ?? <Skeleton className="h-lh w-24" />}
           </dd>
         </Card>
       ))}
@@ -95,7 +63,7 @@ export function SpendingFigures({ state }: { state: FiguresState }) {
       {loading ? <p className="sr-only">Loading your figures</p> : null}
       {loading || state.status === "ready" ? (
         <FiguresList
-          figures={state.status === "ready" ? state.figures : null}
+          figures={state.status === "ready" ? state.figures : buildFigures()}
         />
       ) : (
         <Card>

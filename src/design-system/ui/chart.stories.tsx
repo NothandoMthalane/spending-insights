@@ -1,15 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from "./chart";
-
-const CONFIG = {
-  spent: { label: "Spent", color: "var(--bar)" },
-} satisfies ChartConfig;
+import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from "recharts";
+import { ChartContainer } from "./chart";
 
 const DATA = [
   { label: "Mon", spent: 420 },
@@ -23,22 +14,15 @@ const DATA = [
 
 function SampleChart() {
   return (
-    <ChartContainer config={CONFIG} className="h-56 w-full max-w-xl">
+    <ChartContainer className="h-56 w-full max-w-xl">
       <BarChart data={DATA} accessibilityLayer={false}>
         <CartesianGrid vertical={false} />
         <XAxis dataKey="label" tickLine={false} axisLine={false} />
         <YAxis width="auto" tickLine={false} axisLine={false} />
-        <ChartTooltip
-          content={
-            <ChartTooltipContent
-              labelKey="label"
-              formatValue={(value) => `R${value}`}
-            />
-          }
-        />
+        <Tooltip />
         <Bar
           dataKey="spent"
-          fill="var(--color-spent)"
+          fill="var(--bar)"
           activeBar={{ fill: "var(--primary)" }}
           radius={[3, 3, 0, 0]}
         />
