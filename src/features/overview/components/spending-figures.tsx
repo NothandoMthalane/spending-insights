@@ -13,7 +13,6 @@ function FiguresList({ figures }: { figures: Figure[] }) {
       {figures.map((figure) => (
         <Card key={figure.label}>
           <dt className="text-small text-muted">{figure.label}</dt>
-          {/* The skeleton fills the value's own line, so nothing moves. */}
           <dd
             className={cn(
               "mt-0.5 text-h2",
@@ -37,7 +36,6 @@ function Message({ state }: { state: FiguresState }) {
     );
   }
   if (state.status === "bad-period") {
-    // The period control above offers the reset, so this doesn't repeat it.
     return (
       <Alert tone="empty" title="No figures for this period">
         Choose another period above.

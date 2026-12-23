@@ -24,7 +24,6 @@ it("renders the Overview module with the period control in its slot", () => {
   ).toBeTruthy();
 });
 
-// The menu owns sign out, and the layout owns the main landmark.
 it("has no sign-out button or main landmark of its own", () => {
   render(<OverviewPage />);
 
