@@ -36,6 +36,30 @@ const PAGES: AuditedPage[] = [
       await expect(page.getByRole("table")).toBeVisible();
     },
   },
+  {
+    name: "insights",
+    path: "/insights",
+    signedIn: true,
+    ready: async (page) => {
+      await expect(
+        page.getByRole("heading", { name: "Biggest rises" }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "View as table" }),
+      ).toBeVisible();
+    },
+  },
+  {
+    name: "insights table view",
+    path: "/insights",
+    signedIn: true,
+    ready: async (page) => {
+      await page.getByRole("button", { name: "View as table" }).click();
+      await expect(
+        page.getByRole("table", { name: "Spending by category" }),
+      ).toBeVisible();
+    },
+  },
   { name: "not found", path: "/no-such-page", signedIn: true },
 ];
 
