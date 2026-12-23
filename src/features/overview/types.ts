@@ -30,7 +30,6 @@ export type BalanceState =
       currentCents: number;
     };
 
-// A value of null shows a skeleton in its place.
 export type Figure = { label: string; value: string | null; income?: boolean };
 
 export type FiguresState =

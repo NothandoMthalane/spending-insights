@@ -9,12 +9,9 @@ export function useSpendingSummary(): SummaryResult {
     { variables: usePeriodVariables() },
   );
   return {
-    // Keeps the last period's figures on screen while the next one loads,
-    // rather than flashing back to the skeleton.
     summary: (data ?? previousData)?.spendingSummary,
     refreshing: loading,
     error,
-    // A failed retry shows through `error`, so the rejection is not rethrown.
     retry: () => void refetch().catch(() => {}),
   };
 }

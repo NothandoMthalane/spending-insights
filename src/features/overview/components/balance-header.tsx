@@ -4,8 +4,6 @@ import { Skeleton } from "@/design-system/ui/skeleton";
 import { formatMoney } from "@/utils/money";
 import type { BalanceState } from "../types";
 
-// The skeleton fills the same text line it stands in for (h-lh), so the
-// header keeps its height when the numbers arrive.
 const placeholder = (width: string) => (
   <Skeleton className={`h-lh desktop:ml-auto ${width}`} />
 );
@@ -31,7 +29,6 @@ export function BalanceHeader({ state }: { state: BalanceState }) {
           </Alert>
         </Card>
       ) : (
-        // Balances don't follow the period, so the labels say "now".
         <div aria-busy={loading || undefined}>
           {loading ? <p className="sr-only">Loading your balance</p> : null}
           <dl className="grid gap-0.5 desktop:text-right">

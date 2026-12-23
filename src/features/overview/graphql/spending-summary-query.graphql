@@ -1,5 +1,3 @@
-# The comparison fields are left out: Overview doesn't show them, and the
-# server only reads the earlier period when they're asked for.
 query SpendingSummary($period: PeriodInput) {
   spendingSummary(period: $period) {
     totalIncome {
