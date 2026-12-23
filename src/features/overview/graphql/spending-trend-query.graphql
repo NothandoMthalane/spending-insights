@@ -1,0 +1,12 @@
+query SpendingTrend($period: PeriodInput) {
+  spendingTrend(period: $period) {
+    granularity
+    points {
+      from
+      to
+      spent {
+        amountCents
+      }
+    }
+  }
+}

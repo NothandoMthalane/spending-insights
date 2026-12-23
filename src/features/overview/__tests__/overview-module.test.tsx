@@ -11,8 +11,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   AccountBalanceDocument,
+  type Granularity,
   type PeriodInput,
   SpendingSummaryDocument,
+  SpendingTrendDocument,
 } from "@/__generated__/graphql";
 import { OverviewModule } from "../overview-module";
 
@@ -21,6 +23,12 @@ const { searchParams } = vi.hoisted(() => ({
 }));
 vi.mock("next/navigation", () => ({
   useSearchParams: () => searchParams.current,
+}));
+
+vi.mock("../components/trend-chart", () => ({
+  default: ({ rows }: { rows: unknown[] }) => (
+    <div data-testid="trend-chart" data-points={rows.length} />
+  ),
 }));
 
 const money = (amountCents: number) => ({ __typename: "Money", amountCents });
@@ -101,6 +109,38 @@ function summaryMock(
   };
 }
 
+type Point = [from: string, to: string, cents: number];
+
+function trendMock(
+  period: PeriodInput | null,
+  result: { granularity: Granularity; points: Point[] } | Failure,
+) {
+  const request = {
+    query: SpendingTrendDocument,
+    variables: period ? { period } : {},
+  };
+  if ("error" in result || "code" in result) {
+    return { request, ...failWith(result) };
+  }
+  return {
+    request,
+    result: {
+      data: {
+        spendingTrend: {
+          __typename: "SpendingTrend",
+          granularity: result.granularity,
+          points: result.points.map(([from, to, cents]) => ({
+            __typename: "SpendingPoint",
+            from,
+            to,
+            spent: money(cents),
+          })),
+        },
+      },
+    },
+  };
+}
+
 const BALANCE = balanceMock({ available: 4244083, current: 4363968 });
 const SUMMARY = summaryMock(null, {
   income: 6500000,
@@ -108,7 +148,17 @@ const SUMMARY = summaryMock(null, {
   average: 224470,
   payments: 74,
 });
-type Mock = ReturnType<typeof balanceMock> | ReturnType<typeof summaryMock>;
+const DAYS: Point[] = [
+  ["2026-12-01", "2026-12-01", 2668745],
+  ["2026-12-02", "2026-12-02", 90995],
+  ["2026-12-03", "2026-12-03", 0],
+];
+const TREND = trendMock(null, { granularity: "DAY", points: DAYS });
+
+type Mock =
+  | ReturnType<typeof balanceMock>
+  | ReturnType<typeof summaryMock>
+  | ReturnType<typeof trendMock>;
 
 function renderAt(search: string, mocks: Mock[]) {
   searchParams.current = new URLSearchParams(search);
@@ -127,16 +177,17 @@ const figuresSection = () =>
 
 describe("OverviewModule", () => {
   it("shows skeletons for each section while loading", () => {
-    renderAt("", [BALANCE, SUMMARY]);
+    renderAt("", [BALANCE, SUMMARY, TREND]);
 
     expect(screen.getByRole("heading", { name: "Overview" })).toBeTruthy();
     expect(screen.getByText("Loading your balance")).toBeTruthy();
     expect(screen.getByText("Loading your figures")).toBeTruthy();
+    expect(screen.getByText("Loading your spending trend")).toBeTruthy();
     expect(figuresSection().getAttribute("aria-busy")).toBe("true");
   });
 
   it("shows the balance as of now, with cents", async () => {
-    renderAt("", [BALANCE, SUMMARY]);
+    renderAt("", [BALANCE, SUMMARY, TREND]);
 
     expect(await screen.findByText("Main Account")).toBeTruthy();
     await waitFor(() =>
@@ -146,7 +197,7 @@ describe("OverviewModule", () => {
   });
 
   it("shows the period's figures in whole rand", async () => {
-    renderAt("", [BALANCE, SUMMARY]);
+    renderAt("", [BALANCE, SUMMARY, TREND]);
 
     await waitFor(() => expect(figure("Payments")).toBe("74"));
     expect(figure("Money in")).toBe("R65\u00A0000");
@@ -156,7 +207,7 @@ describe("OverviewModule", () => {
   });
 
   it("puts the period control between the balance and the figures", async () => {
-    renderAt("", [BALANCE, SUMMARY]);
+    renderAt("", [BALANCE, SUMMARY, TREND]);
 
     const control = screen.getByText("Period control");
     const heading = screen.getByRole("heading", { name: "Overview" });
@@ -170,6 +221,44 @@ describe("OverviewModule", () => {
     ).toBeTruthy();
   });
 
+  it("draws the trend with a summary a screen reader can read", async () => {
+    renderAt("", [BALANCE, SUMMARY, TREND]);
+
+    expect(
+      await screen.findByRole("heading", { name: "Spending by day" }),
+    ).toBeTruthy();
+    const chart = screen.getByRole("img", { name: /^Spending by day, / });
+    expect(chart.getAttribute("aria-label")).toBe(
+      "Spending by day, 1 Dec 2026 to 3 Dec 2026. Highest: 1 Dec 2026, R26\u00A0687.",
+    );
+    expect(
+      (await within(chart).findByTestId("trend-chart")).dataset.points,
+    ).toBe("3");
+  });
+
+  it("shows the same points as a table and back", async () => {
+    renderAt("", [BALANCE, SUMMARY, TREND]);
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "View as table" }),
+    );
+    const table = screen.getByRole("table", { name: "Spending by day" });
+    const rows = within(table)
+      .getAllByRole("row")
+      .slice(1)
+      .map((row) => row.textContent);
+    expect(rows).toEqual([
+      "1 Dec 2026R26\u00A0687",
+      "2 Dec 2026R910",
+      "3 Dec 2026R0",
+    ]);
+    expect(screen.queryByRole("img", { name: /Spending by day/ })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "View as chart" }));
+    expect(screen.getByRole("img", { name: /Spending by day/ })).toBeTruthy();
+    expect(screen.queryByRole("table")).toBeNull();
+  });
+
   it("asks for the period in the URL", async () => {
     renderAt("?range=last-3-months", [
       BALANCE,
@@ -177,8 +266,18 @@ describe("OverviewModule", () => {
         { range: "LAST_3_MONTHS" },
         { income: 100, spent: 100, average: 100, payments: 1 },
       ),
+      trendMock(
+        { range: "LAST_3_MONTHS" },
+        {
+          granularity: "WEEK",
+          points: [["2026-09-01", "2026-09-06", 100]],
+        },
+      ),
     ]);
 
+    expect(
+      await screen.findByRole("heading", { name: "Spending by week" }),
+    ).toBeTruthy();
     await waitFor(() => expect(figure("Payments")).toBe("1"));
   });
 
@@ -186,11 +285,23 @@ describe("OverviewModule", () => {
     renderAt("", [
       balanceMock({ available: 0, current: 0 }),
       summaryMock(null, { income: 0, spent: 0, average: 0, payments: 0 }),
+      trendMock(null, {
+        granularity: "DAY",
+        points: [
+          ["2026-12-01", "2026-12-01", 0],
+          ["2026-12-02", "2026-12-02", 0],
+        ],
+      }),
     ]);
 
     expect(
       await screen.findByText("No money in or out in this period"),
     ).toBeTruthy();
+    expect(await screen.findByText("No payments in this period")).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { name: "Spending by day" }),
+    ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "View as table" })).toBeNull();
     await waitFor(() => expect(figure("Available balance now")).toBe("R0.00"));
   });
 
@@ -199,6 +310,7 @@ describe("OverviewModule", () => {
       BALANCE,
       summaryMock(null, { error: new Error("Network down") }),
       SUMMARY,
+      TREND,
     ]);
 
     const alert = await screen.findByRole("alert");
@@ -209,20 +321,43 @@ describe("OverviewModule", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("keeps the balance when the figures fail", async () => {
-    renderAt("", [BALANCE, summaryMock(null, { code: "INTERNAL" })]);
+  it("keeps the balance and trend when the figures fail", async () => {
+    renderAt("", [BALANCE, summaryMock(null, { code: "INTERNAL" }), TREND]);
 
     expect(await screen.findByText("Couldn't load your figures")).toBeTruthy();
+    expect(
+      await screen.findByRole("img", { name: /Spending by day/ }),
+    ).toBeTruthy();
     await waitFor(() =>
       expect(figure("Available balance now")).toBe("R42\u00A0440.83"),
     );
   });
 
-  it("keeps the figures when the balance fails", async () => {
-    renderAt("", [balanceMock({ error: new Error("Network down") }), SUMMARY]);
+  it("keeps the figures and trend when the balance fails", async () => {
+    renderAt("", [
+      balanceMock({ error: new Error("Network down") }),
+      SUMMARY,
+      TREND,
+    ]);
 
     expect(await screen.findByText("Couldn't load your balance")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Overview" })).toBeTruthy();
+    await waitFor(() => expect(figure("Payments")).toBe("74"));
+    expect(
+      await screen.findByRole("img", { name: /Spending by day/ }),
+    ).toBeTruthy();
+  });
+
+  it("keeps the balance and figures when the trend fails", async () => {
+    renderAt("", [
+      BALANCE,
+      SUMMARY,
+      trendMock(null, { error: new Error("Network down") }),
+    ]);
+
+    expect(
+      await screen.findByText("Couldn't load your spending trend"),
+    ).toBeTruthy();
     await waitFor(() => expect(figure("Payments")).toBe("74"));
   });
 
@@ -230,9 +365,13 @@ describe("OverviewModule", () => {
     renderAt("?month=2000-01", [
       BALANCE,
       summaryMock({ month: "2000-01" }, { code: "BAD_USER_INPUT" }),
+      trendMock({ month: "2000-01" }, { code: "BAD_USER_INPUT" }),
     ]);
 
     expect(await screen.findByText("No figures for this period")).toBeTruthy();
+    expect(
+      await screen.findByText("No spending trend for this period"),
+    ).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
     expect(await screen.findByText("Main Account")).toBeTruthy();
   });
