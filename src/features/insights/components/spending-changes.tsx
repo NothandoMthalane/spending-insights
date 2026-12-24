@@ -1,5 +1,7 @@
+import { TrendingDown, TrendingUp } from "lucide-react";
 import { Alert } from "@/design-system/ui/alert";
 import { Card } from "@/design-system/ui/card";
+import { CategoryIcon } from "@/design-system/ui/category-icon";
 import { Skeleton } from "@/design-system/ui/skeleton";
 import type { ChangeRow, SpendingChangesState } from "../types";
 import { ChangeList } from "./change-list";
@@ -26,9 +28,12 @@ function ChangeCard({
   return (
     <Card>
       <section aria-labelledby={headingId} aria-busy={busy || undefined}>
-        <h2 id={headingId} className="text-h2">
-          {title}
-        </h2>
+        <div className="flex items-center gap-3">
+          <CategoryIcon icon={direction === "up" ? TrendingUp : TrendingDown} />
+          <h2 id={headingId} className="text-h2">
+            {title}
+          </h2>
+        </div>
         <p className="text-small text-muted">{comparedWith}</p>
         <ChangeList rows={rows} direction={direction} />
       </section>

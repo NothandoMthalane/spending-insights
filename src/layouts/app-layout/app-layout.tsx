@@ -3,6 +3,7 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { BrandMark } from "@/components/brand-mark";
+import { HeaderCurves } from "@/components/header-curves";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { MenuLinks } from "./components/menu-links";
 import { SignOutButton } from "./components/sign-out-button";
@@ -72,8 +73,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
       <main
         id={MAIN_ID}
-        className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-4 pt-5 pb-6 desktop:overflow-visible desktop:p-8"
+        className="relative isolate flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-4 pt-5 pb-6 desktop:overflow-visible desktop:p-8"
       >
+        <HeaderCurves />
         {children}
       </main>
 

@@ -1,4 +1,12 @@
-import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { ChartContainer } from "@/design-system/ui/chart";
 import { formatMoneyRounded } from "@/utils/money";
 import type { TrendRow } from "../types";
@@ -61,7 +69,14 @@ export default function TrendChart({ rows }: { rows: TrendRow[] }) {
           activeBar={{ fill: "var(--primary)" }}
           radius={[3, 3, 0, 0]}
           isAnimationActive="auto"
-        />
+        >
+          {rows.map((row) => (
+            <Cell
+              key={row.from}
+              fill={row.highest ? "var(--primary)" : "var(--bar)"}
+            />
+          ))}
+        </Bar>
       </BarChart>
     </ChartContainer>
   );

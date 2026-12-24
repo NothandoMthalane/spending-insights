@@ -27,6 +27,9 @@
   --text-amount: var(--amount-size);
   --text-amount--line-height: var(--amount-leading);
   --text-amount--font-weight: 500;
+  --text-figure: var(--figure-size);
+  --text-figure--line-height: var(--figure-leading);
+  --text-figure--font-weight: 500;
   --text-h1: var(--h1-size);
   --text-h1--line-height: var(--h1-leading);
   --text-h1--font-weight: 600;

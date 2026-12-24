@@ -28,6 +28,7 @@ describe("buildTrendRows", () => {
         axisLabel: "1",
         label: "1 Dec 2026",
         spentCents: 2668745,
+        highest: true,
       },
       {
         from: "2026-12-02",
@@ -35,6 +36,7 @@ describe("buildTrendRows", () => {
         axisLabel: "2",
         label: "2 Dec 2026",
         spentCents: 0,
+        highest: false,
       },
     ]);
   });
@@ -49,6 +51,7 @@ describe("buildTrendRows", () => {
         axisLabel: "28 Sep",
         label: "28 Sep 2026 to 4 Oct 2026",
         spentCents: 150000,
+        highest: true,
       },
     ]);
   });
@@ -65,6 +68,25 @@ describe("buildTrendRows", () => {
       ["Jan", "January 2026"],
       ["Feb", "1 Feb 2026 to 12 Feb 2026"],
     ]);
+  });
+
+  it("marks every row that ties for the highest spend", () => {
+    expect(
+      buildTrendRows("DAY", [
+        point("2026-12-01", "2026-12-01", 500),
+        point("2026-12-02", "2026-12-02", 900),
+        point("2026-12-03", "2026-12-03", 900),
+      ]).map((row) => row.highest),
+    ).toEqual([false, true, true]);
+  });
+
+  it("marks nothing when nothing was spent", () => {
+    expect(
+      buildTrendRows("DAY", [
+        point("2026-12-01", "2026-12-01", 0),
+        point("2026-12-02", "2026-12-02", 0),
+      ]).map((row) => row.highest),
+    ).toEqual([false, false]);
   });
 });
 
