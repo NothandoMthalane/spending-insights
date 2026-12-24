@@ -15,6 +15,9 @@ export function buildError(code: ErrorCode): CodedError {
   return Object.assign(new Error(ERROR_MESSAGES[code]), { code });
 }
 
-export function hasErrorCode(error: unknown, code: ErrorCode): boolean {
+export function hasErrorCode(
+  error: unknown,
+  code: ErrorCode,
+): error is CodedError {
   return error instanceof Error && "code" in error && error.code === code;
 }

@@ -114,6 +114,8 @@ Mock source               JSON data plus a small seeded generator
 - Pages are server-rendered shells. Each section loads its data in the browser and fails on its own, with a retry button.
 - Money is integer cents end to end and is formatted only at the edge. Dates and month boundaries use `Africa/Johannesburg`.
 - The session is a JWT in an `httpOnly` cookie. The token never reaches client code.
+- The page-level redirect to `/sign-in` only checks that the cookie exists, so a forged cookie can load an empty page shell. The signature is verified on every GraphQL request, so no data is returned without a valid session ([ADR 0007](docs/adr/0007-guest-sessions.md)).
+- Known gap: there is no Content-Security-Policy yet. Next.js inline scripts need a per-request nonce, which is separate work. The other security headers (`nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) are set in `next.config.ts`.
 - Only the mock source exists, but the app treats it like a real service: every call is async and can be slow or fail. The demo scenarios live in that source, so the UI has no special code for them.
 
 The reasoning behind each major decision is in [`docs/adr/`](docs/adr/).
@@ -155,8 +157,8 @@ A feature folder holds `<feature>-module.tsx`, `types.ts`, `components/`, `hooks
 
 The live app is on Vercel.
 
-- **Pull requests** run lint, formatting, types, tests with coverage, the build, `npm audit --audit-level=high` and a check on the PR title. All must pass before a squash-merge.
-- **Every merge to `main`** runs the same checks and a Docker end-to-end job, deploys to a private Vercel URL, checks `/api/health`, runs the end-to-end tests against that URL, then promotes that same build to the live URL and checks it responds. A passing release gets a version tag and release notes: `feat:` raises the minor version, `fix:` the patch, and other types deploy without a new version. If any step fails, the live site stays as it was. See [`docs/adr/0004-release-pipeline.md`](docs/adr/0004-release-pipeline.md).
+- **Pull requests** run lint, formatting, types, tests with coverage, the build, `npm audit --audit-level=high`, the Docker end-to-end job and a check on the PR title. All must pass before a squash-merge.
+- **Every merge to `main`** runs the same checks, deploys to a private Vercel URL, checks `/api/health`, runs the end-to-end tests against that URL, then promotes that same build to the live URL and checks it responds. A passing release gets a version tag and release notes: `feat:` raises the minor version, `fix:` the patch, and other types deploy without a new version. If any step fails, the live site stays as it was. See [`docs/adr/0004-release-pipeline.md`](docs/adr/0004-release-pipeline.md).
 - **Rollback:** promote the previous deployment in the Vercel dashboard, then revert the PR on `main`. The steps are in the [runbook](docs/runbook.md).
 - **Docker:** a multi-stage build on `node:24-alpine`, using Next.js standalone output, a non-root user and a `HEALTHCHECK` on `/api/health`, on port 3000.
 
@@ -164,6 +166,7 @@ The live app is on Vercel.
 
 - **The page keeps returning to sign-in:** the session cookie is being rejected. In production this means `SESSION_SECRET` is not set, or differs between instances. Set it to one fixed value and redeploy. Locally, it also happens after a restart when no secret is set.
 - **`npm run dev` or `npm test` fails on a missing generated file:** run `npm run codegen`. The generated types are not committed.
+- **E2E tests fail to launch a browser:** run `npx playwright install chromium webkit`. On Linux, add `--with-deps` to install the system libraries WebKit needs.
 - **Node version errors:** the project needs Node 24 (`nvm use`).
 - **Port 3000 is already in use:** stop the other process, or run `PORT=3001 npm start`. For Docker, change the left side of `"3000:3000"` in `compose.yaml`.
 - **Numbers or months look off by a day:** months and days follow `Africa/Johannesburg`, not the browser's time zone.

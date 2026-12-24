@@ -34,7 +34,7 @@ function mapError(error: unknown): never {
     hasErrorCode(error, "INVALID_CURSOR") ||
     hasErrorCode(error, "INVALID_PAGE_SIZE")
   ) {
-    throw new GraphQLError((error as Error).message, {
+    throw new GraphQLError(error.message, {
       extensions: { code: "BAD_USER_INPUT" },
     });
   }

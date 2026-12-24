@@ -37,11 +37,10 @@ jobs:
       - run: npm ci
       - run: ${{ matrix.run }}
 
-  # The E2E tests run here, against the image a reviewer would run. They take
-  # a few minutes, so they run before a release rather than on every PR.
+  # The E2E tests run here, against the image a reviewer would run, on every
+  # PR and again before a release.
   docker:
     name: docker-e2e
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
