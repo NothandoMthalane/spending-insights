@@ -18,3 +18,20 @@ export const WithContent: Story = {
     </Card>
   ),
 };
+
+export const SideBySide: Story = {
+  render: () => (
+    <div className="grid gap-4 bg-page p-4 desktop:grid-cols-2">
+      <Card>
+        <h3 className="text-h3">Groceries</h3>
+        <p className="text-amount">R 4 210,00</p>
+        <p className="text-small text-up">Up R 620,00 on last month</p>
+      </Card>
+      <Card>
+        <h3 className="text-h3">Eating out</h3>
+        <p className="text-amount">R 1 180,00</p>
+        <p className="text-small text-down">Down R 340,00 on last month</p>
+      </Card>
+    </div>
+  ),
+};

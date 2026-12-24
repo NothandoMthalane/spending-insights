@@ -1,52 +1,62 @@
 :root {
-  --page: var(--palette-gray-100);
-  --card: var(--palette-white);
-  --text: var(--palette-gray-900);
-  --muted: var(--palette-gray-600);
-  --field: var(--palette-gray-500);
-  --primary: var(--palette-blue-700);
-  --on-primary: var(--palette-white);
-  --bar: var(--palette-blue-500);
-  --up: var(--palette-red-700);
-  --down: var(--palette-green-800);
-  --line: color-mix(in srgb, var(--field) 25%, transparent);
-  --tint: color-mix(in srgb, var(--primary) 12%, var(--card));
+  --page: var(--palette-cream-200);
+  --card: var(--palette-cream-50);
+  --text: var(--palette-green-950);
+  --muted: var(--palette-sage-700);
+  --field: var(--palette-sage-500);
+  --primary: var(--palette-green-800);
+  --on-primary: var(--palette-cream-100);
+  --bar: var(--palette-sage-400);
+  --up: var(--palette-terracotta-700);
+  --down: var(--palette-green-600);
+  --line: var(--palette-sage-200);
+  --tint: var(--palette-sage-100);
+  --card-shadow:
+    0 1px 2px color-mix(in srgb, var(--palette-green-800) 5%, transparent),
+    0 8px 24px color-mix(in srgb, var(--palette-green-800) 7%, transparent);
+
+  --card-radius: 20px;
 
   --amount-size: 32px;
-  --amount-leading: 1.2;
-  --h1-size: 24px;
-  --h1-leading: 1.25;
-  --h2-size: 18px;
-  --h2-leading: 1.35;
+  --amount-leading: 1.1;
+  --h1-size: 44px;
+  --h1-leading: 1.05;
+  --h2-size: 24px;
+  --h2-leading: 1.15;
   --h3-size: 16px;
   --h3-leading: 1.35;
   --body-size: 16px;
   --body-leading: 1.5;
   --small-size: 14px;
   --small-leading: 1.5;
-  --label-size: 12px;
-  --label-leading: 1.5;
+  --label-size: 13px;
+  --label-leading: 1.45;
 }
 
 [data-theme="dark"] {
-  --page: var(--palette-navy-950);
-  --card: var(--palette-navy-900);
-  --text: var(--palette-gray-100);
-  --muted: var(--palette-slate-200);
-  --field: var(--palette-slate-400);
-  --primary: var(--palette-blue-300);
-  --on-primary: var(--palette-navy-950);
-  --bar: var(--palette-blue-400);
-  --up: var(--palette-red-400);
-  --down: var(--palette-green-400);
-  --line: color-mix(in srgb, var(--field) 25%, transparent);
-  --tint: color-mix(in srgb, var(--primary) 12%, var(--card));
+  --page: var(--palette-pine-800);
+  --card: var(--palette-pine-700);
+  --text: var(--palette-stone-50);
+  --muted: var(--palette-sage-300);
+  --field: var(--palette-sage-450);
+  --primary: var(--palette-mint-200);
+  --on-primary: var(--palette-forest-800);
+  --bar: var(--palette-green-400);
+  --up: var(--palette-terracotta-200);
+  --down: var(--palette-mint-300);
+  --line: var(--palette-forest-500);
+  --tint: var(--palette-forest-600);
+  --card-shadow:
+    0 1px 2px color-mix(in srgb, var(--palette-forest-950) 30%, transparent),
+    0 8px 24px color-mix(in srgb, var(--palette-forest-950) 25%, transparent);
 }
 
 @media (min-width: 900px) {
   :root {
-    --amount-size: 40px;
-    --h1-size: 30px;
-    --h2-size: 20px;
+    --card-radius: 22px;
+    --amount-size: 44px;
+    --h1-size: 64px;
+    --h2-size: 28px;
+    --h3-size: 17px;
   }
 }

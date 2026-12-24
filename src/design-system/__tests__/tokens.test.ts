@@ -28,7 +28,7 @@ function blockBody(css: string, selector: string): string {
 function roleNames(css: string, selector: string): string[] {
   return [...blockBody(css, selector).matchAll(/^\s+--([\w-]+):/gm)]
     .map(([, name]) => name)
-    .filter((name) => !/-(size|leading)$/.test(name));
+    .filter((name) => !/-(size|leading|radius)$/.test(name));
 }
 
 function parseBlock(
@@ -78,12 +78,16 @@ const TEXT_PAIRS = [
   ["up", "card"],
   ["down", "page"],
   ["down", "card"],
+  ["text", "tint"],
+  ["muted", "tint"],
+  ["primary", "tint"],
 ];
 const NON_TEXT_PAIRS = [
   ["field", "page"],
   ["field", "card"],
   ["bar", "card"],
   ["primary", "card"],
+  ["primary", "page"],
 ];
 
 describe("dark theme", () => {

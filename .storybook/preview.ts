@@ -1,7 +1,7 @@
 import { withThemeByDataAttribute } from "@storybook/addon-themes";
 import type { Preview } from "@storybook/nextjs-vite";
 import "../src/app/globals.css";
-// Serves Inter the way next/font does in the app (it sets --font-inter).
+// Loads DM Sans and Cormorant Garamond and sets the variables next/font sets in the app.
 import "./fonts.css";
 
 const preview: Preview = {

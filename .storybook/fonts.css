@@ -1,10 +1,8 @@
-@font-face {
-  font-family: "Inter";
-  src: url("../src/design-system/fonts/inter.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
+/* Storybook has no root layout, so it loads the two families from Google Fonts
+   and sets the same variables next/font sets in the app. */
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=DM+Sans:opsz,wght@9..40,100..1000&display=swap");
 
 :root {
-  --font-inter: "Inter";
+  --font-dm-sans: "DM Sans";
+  --font-cormorant: "Cormorant Garamond";
 }

@@ -47,7 +47,7 @@ export function Select({
       <select
         className={cn(
           CONTROL,
-          "-mr-3 cursor-pointer self-stretch pr-9",
+          "-my-px -mr-3 min-h-11 cursor-pointer self-stretch pr-9",
           className,
         )}
         {...props}
