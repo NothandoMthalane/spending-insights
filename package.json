@@ -23,7 +23,7 @@
   "dependencies": {
     "@apollo/client": "^4.3.12",
     "@escape.tech/graphql-armor-max-depth": "^2.4.3",
-    "@graphql-hive/logger": "^1.2.0",
+    "@graphql-hive/logger": "^2.0.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "graphql": "^16.15.0",
