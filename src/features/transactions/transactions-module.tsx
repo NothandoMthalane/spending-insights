@@ -1,15 +1,17 @@
 "use client";
 
 import { useQuery } from "@apollo/client/react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { TransactionsDocument } from "@/__generated__/graphql";
+import { TransactionControls } from "./components/transaction-controls";
 import { TransactionsCard } from "./components/transactions-card";
 import type { TransactionsResult } from "./types";
 import {
   buildTransactionsVariables,
   parseTransactionParams,
 } from "./utils/transaction-params";
+import { buildTransactionControls } from "./utils/transaction-controls";
 import { buildTransactionsState } from "./utils/transactions";
 
 function useTransactions(): TransactionsResult {
@@ -31,7 +33,17 @@ function useTransactions(): TransactionsResult {
 }
 
 function TransactionsSection() {
-  return <TransactionsCard state={buildTransactionsState(useTransactions())} />;
+  const router = useRouter();
+  const result = useTransactions();
+  return (
+    <>
+      <TransactionControls
+        controls={buildTransactionControls(new URLSearchParams(result.search))}
+        onSelect={(href) => router.push(href)}
+      />
+      <TransactionsCard state={buildTransactionsState(result)} />
+    </>
+  );
 }
 
 export function TransactionsModule({

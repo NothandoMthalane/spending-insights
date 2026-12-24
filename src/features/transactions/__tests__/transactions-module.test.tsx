@@ -8,11 +8,13 @@ import {
 } from "@/__generated__/graphql";
 import { TransactionsModule } from "../transactions-module";
 
-const { searchParams } = vi.hoisted(() => ({
+const { searchParams, push } = vi.hoisted(() => ({
   searchParams: { current: new URLSearchParams() },
+  push: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({
   useSearchParams: () => searchParams.current,
+  useRouter: () => ({ push }),
 }));
 
 type Row = [
@@ -121,12 +123,12 @@ describe("TransactionsModule", () => {
     expect(
       await screen.findByRole("heading", { name: "60 transactions" }),
     ).toBeTruthy();
-    expect(screen.getByText("Money in").nextSibling?.textContent).toBe(
-      "R65\u00A0000",
-    );
-    expect(screen.getByText("Money out").nextSibling?.textContent).toBe(
-      "R12\u00A0345",
-    );
+    expect(
+      within(section()).getByText("Money in").nextSibling?.textContent,
+    ).toBe("R65\u00A0000");
+    expect(
+      within(section()).getByText("Money out").nextSibling?.textContent,
+    ).toBe("R12\u00A0345");
     expect(
       screen
         .getAllByRole("heading", { level: 3 })
@@ -181,8 +183,8 @@ describe("TransactionsModule", () => {
     ]);
 
     expect(await screen.findAllByText("Woolworths")).toBeTruthy();
-    expect(screen.queryByText("Money in")).toBeNull();
-    expect(screen.getByText("Money out")).toBeTruthy();
+    expect(within(section()).queryByText("Money in")).toBeNull();
+    expect(within(section()).getByText("Money out")).toBeTruthy();
   });
 
   it("links to the next page with its cursor in the URL", async () => {
@@ -242,5 +244,87 @@ describe("TransactionsModule", () => {
     expect(
       await screen.findByRole("heading", { name: "60 transactions" }),
     ).toBeTruthy();
+  });
+
+  it("shows the tabs with the one from the URL as current", async () => {
+    renderAt("month=2026-11&type=in&after=c-t1", [
+      listMock(
+        {
+          period: { month: "2026-11" },
+          filter: { direction: "CREDIT" },
+          first: 25,
+          after: "c-t1",
+        },
+        listData([ROWS[1]]),
+      ),
+    ]);
+
+    const nav = screen.getByRole("navigation", { name: "Transaction type" });
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((link) => [link.textContent, link.getAttribute("href")]),
+    ).toEqual([
+      ["All", "/transactions?month=2026-11"],
+      ["Money in", "/transactions?month=2026-11&type=in"],
+      ["Money out", "/transactions?month=2026-11&type=out"],
+    ]);
+    expect(
+      within(nav).getByRole("link", { name: "Money in" }).ariaCurrent,
+    ).toBe("page");
+    await screen.findAllByText("Acme Payroll");
+  });
+
+  it("goes to the first page of the new sort when it changes", async () => {
+    renderAt("type=out&after=c-t1", [
+      listMock(
+        { filter: { direction: "DEBIT" }, first: 25, after: "c-t1" },
+        listData(ROWS),
+      ),
+    ]);
+
+    fireEvent.change(screen.getByRole("combobox", { name: "Sort by" }), {
+      target: { value: "/transactions?type=out&sort=amount-desc" },
+    });
+
+    expect(push).toHaveBeenCalledWith(
+      "/transactions?type=out&sort=amount-desc",
+    );
+    await screen.findAllByText("Checkers");
+  });
+
+  it("sorts by amount without month headings", async () => {
+    renderAt("sort=amount-desc", [
+      listMock(
+        { sort: { field: "AMOUNT", direction: "DESC" }, first: 25 },
+        listData(ROWS),
+      ),
+    ]);
+
+    await screen.findAllByText("Acme Payroll");
+    expect(screen.queryAllByRole("heading", { level: 3 })).toEqual([]);
+    expect(screen.queryByText("December 2026")).toBeNull();
+    expect(
+      screen.getByRole<HTMLSelectElement>("combobox", { name: "Sort by" })
+        .value,
+    ).toBe("/transactions?sort=amount-desc");
+  });
+
+  it("offers to clear the filters when nothing matches", async () => {
+    renderAt("month=2026-11&type=in", [
+      listMock(
+        {
+          period: { month: "2026-11" },
+          filter: { direction: "CREDIT" },
+          first: 25,
+        },
+        listData([], false),
+      ),
+    ]);
+
+    expect(await screen.findByText("No transactions match")).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Clear filters" }).getAttribute("href"),
+    ).toBe("/transactions?month=2026-11");
   });
 });

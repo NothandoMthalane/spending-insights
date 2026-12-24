@@ -30,15 +30,17 @@ export function TransactionTable({ groups }: { groups: TransactionGroup[] }) {
       </thead>
       {groups.map((group) => (
         <tbody key={group.id}>
-          <tr>
-            <th
-              scope="colgroup"
-              colSpan={5}
-              className="pt-4 pb-1 text-left text-label text-muted"
-            >
-              {group.heading}
-            </th>
-          </tr>
+          {group.heading ? (
+            <tr>
+              <th
+                scope="colgroup"
+                colSpan={5}
+                className="pt-4 pb-1 text-left text-label text-muted"
+              >
+                {group.heading}
+              </th>
+            </tr>
+          ) : null}
           {group.rows.map((row) => (
             <tr
               key={row.id}

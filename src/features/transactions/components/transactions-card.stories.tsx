@@ -99,7 +99,12 @@ export const MiddlePage: Story = {
 
 export const Empty: Story = {
   name: "Empty (no transactions)",
-  args: { state: { status: "empty" } },
+  args: { state: { status: "empty", clearHref: null } },
+};
+
+export const NoMatches: Story = {
+  name: "Empty (filters match nothing)",
+  args: { state: { status: "empty", clearHref: "/transactions" } },
 };
 
 export const Loading: Story = { args: { state: { status: "loading" } } };
