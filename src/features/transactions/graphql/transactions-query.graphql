@@ -1,0 +1,48 @@
+query Transactions(
+  $period: PeriodInput
+  $filter: TransactionFilter
+  $first: Int
+  $after: String
+  $last: Int
+  $before: String
+) {
+  transactions(
+    period: $period
+    filter: $filter
+    first: $first
+    after: $after
+    last: $last
+    before: $before
+  ) {
+    totalCount
+    totalSpent {
+      amountCents
+    }
+    totalIncome {
+      amountCents
+    }
+    pageInfo {
+      startCursor
+      endCursor
+      hasNextPage
+      hasPreviousPage
+    }
+    edges {
+      cursor
+      node {
+        id
+        merchant
+        occurredAt
+        amount {
+          amountCents
+        }
+        direction
+        status
+        category {
+          id
+          name
+        }
+      }
+    }
+  }
+}
