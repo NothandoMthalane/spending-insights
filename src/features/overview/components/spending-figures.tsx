@@ -26,22 +26,21 @@ function SpendingFiguresList({ figures }: { figures: SpendingFigure[] }) {
   return (
     <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3 desktop:gap-5">
       {figures.map((figure) => (
-        <Card
-          key={figure.label}
-          className="flex flex-col items-start gap-2.5 desktop:flex-row desktop:gap-3.5"
-        >
-          <CategoryIcon icon={FIGURE_ICONS[figure.label]} size="large" />
-          <div className="min-w-0">
-            <dt className="text-small text-muted">{figure.label}</dt>
-            <dd
-              className={cn(
-                "mt-0.5 text-figure",
-                figure.value && figure.income && "text-down",
-              )}
-            >
-              {figure.value ?? <Skeleton className="h-lh w-24" />}
-            </dd>
-          </div>
+        <Card key={figure.label} className="relative desktop:pl-21.5">
+          <dt className="flex flex-col items-start gap-2.5 text-small text-muted">
+            <span className="desktop:absolute desktop:top-6 desktop:left-6">
+              <CategoryIcon icon={FIGURE_ICONS[figure.label]} size="large" />
+            </span>
+            {figure.label}
+          </dt>
+          <dd
+            className={cn(
+              "mt-0.5 text-figure",
+              figure.value && figure.income && "text-down",
+            )}
+          >
+            {figure.value ?? <Skeleton className="h-lh w-24" />}
+          </dd>
         </Card>
       ))}
     </dl>
