@@ -26,7 +26,7 @@ const pager = (page: Page) =>
 
 const rowLinks = async (page: Page) =>
   rows(page).evaluateAll((links) =>
-    links.map((link) => link.getAttribute("href")),
+    links.map((link) => link.getAttribute("href")?.split("?")[0]),
   );
 
 const visibleAmounts = async (page: Page) => {
