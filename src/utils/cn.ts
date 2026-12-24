@@ -6,7 +6,16 @@ const twMerge = extendTailwindMerge({
     classGroups: {
       "font-size": [
         {
-          text: ["amount", "h1", "h2", "h3", "body", "small", "label"],
+          text: [
+            "amount",
+            "figure",
+            "h1",
+            "h2",
+            "h3",
+            "body",
+            "small",
+            "label",
+          ],
         },
       ],
     },

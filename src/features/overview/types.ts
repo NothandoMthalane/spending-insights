@@ -64,6 +64,7 @@ export type TrendRow = {
   axisLabel: string;
   label: string;
   spentCents: number;
+  highest: boolean;
 };
 
 export type TrendState =

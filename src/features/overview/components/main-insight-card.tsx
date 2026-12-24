@@ -15,7 +15,7 @@ import { cn } from "@/utils/cn";
 import type { MainInsightState } from "../types";
 
 function DirectionIcon({ direction }: { direction: ChangeDirection | null }) {
-  const className = "mt-1 size-5 shrink-0";
+  const className = "size-5";
   if (direction === "UP") {
     return (
       <TrendingUp aria-hidden="true" className={cn(className, "text-up")} />
@@ -74,8 +74,10 @@ function Body({ state }: { state: MainInsightState }) {
   }
   return (
     <div className="grid gap-3 desktop:grid-cols-[1fr_auto] desktop:items-center">
-      <div className="flex gap-3">
-        <DirectionIcon direction={state.direction} />
+      <div className="flex gap-3.5">
+        <span className="grid size-11 flex-none place-items-center rounded-full bg-card">
+          <DirectionIcon direction={state.direction} />
+        </span>
         <div>
           <h2 className="text-h2">{state.headline}</h2>
           {state.detail ? (
@@ -85,7 +87,10 @@ function Body({ state }: { state: MainInsightState }) {
       </div>
       <Link
         href={state.href}
-        className={buttonVariants({ variant: "primary" })}
+        className={cn(
+          buttonVariants({ variant: "outline" }),
+          "border-primary bg-transparent text-primary",
+        )}
       >
         See why
         <ChevronRight aria-hidden="true" className="size-4" />
@@ -100,7 +105,7 @@ export function MainInsightCard({ state }: { state: MainInsightState }) {
     (state.status === "ready" && state.refreshing);
 
   return (
-    <Card>
+    <Card className="bg-tint shadow-none">
       <section aria-label="Main insight" aria-busy={busy || undefined}>
         <Body state={state} />
       </section>

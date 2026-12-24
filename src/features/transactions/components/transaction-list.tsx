@@ -33,7 +33,7 @@ export function TransactionList({ groups }: { groups: TransactionGroup[] }) {
                 >
                   <CategoryAvatar categoryId={row.categoryId} />
                   <span className="min-w-0">
-                    <span className="block truncate font-medium">
+                    <span className="block font-medium break-words">
                       {row.merchant}
                     </span>
                     <span className="block text-small text-muted">

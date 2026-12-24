@@ -1,7 +1,9 @@
 import { lazy, Suspense } from "react";
+import { ChartColumn } from "lucide-react";
 import { Alert } from "@/design-system/ui/alert";
 import { Button } from "@/design-system/ui/button";
 import { Card } from "@/design-system/ui/card";
+import { CategoryIcon } from "@/design-system/ui/category-icon";
 import { Skeleton } from "@/design-system/ui/skeleton";
 import type { TrendState, TrendView } from "../types";
 import { TrendTable } from "./trend-table";
@@ -96,9 +98,12 @@ export function TrendCard({
               <Skeleton className="h-6 w-40" />
             </>
           ) : (
-            <h2 id={HEADING_ID} className="text-h2">
-              {title}
-            </h2>
+            <div className="flex items-center gap-3">
+              <CategoryIcon icon={ChartColumn} />
+              <h2 id={HEADING_ID} className="text-h2">
+                {title}
+              </h2>
+            </div>
           )}
           {state.status === "ready" ? (
             <Button

@@ -1,5 +1,13 @@
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  Calendar,
+  type LucideIcon,
+  Receipt,
+} from "lucide-react";
 import { Alert } from "@/design-system/ui/alert";
 import { Card } from "@/design-system/ui/card";
+import { CategoryIcon } from "@/design-system/ui/category-icon";
 import { Skeleton } from "@/design-system/ui/skeleton";
 import { cn } from "@/utils/cn";
 import type { SpendingFigure, SpendingFiguresState } from "../types";
@@ -7,20 +15,33 @@ import { buildSpendingFigures } from "../utils/spending-figures";
 
 const HEADING_ID = "spending-figures-heading";
 
+const FIGURE_ICONS: { [label: string]: LucideIcon } = {
+  "Money in": ArrowDownLeft,
+  "Money out": ArrowUpRight,
+  "Average per day": Calendar,
+  Payments: Receipt,
+};
+
 function SpendingFiguresList({ figures }: { figures: SpendingFigure[] }) {
   return (
     <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3 desktop:gap-5">
       {figures.map((figure) => (
-        <Card key={figure.label}>
-          <dt className="text-small text-muted">{figure.label}</dt>
-          <dd
-            className={cn(
-              "mt-0.5 text-h2",
-              figure.value && figure.income && "text-down",
-            )}
-          >
-            {figure.value ?? <Skeleton className="h-lh w-24" />}
-          </dd>
+        <Card
+          key={figure.label}
+          className="flex flex-col items-start gap-2.5 desktop:flex-row desktop:gap-3.5"
+        >
+          <CategoryIcon icon={FIGURE_ICONS[figure.label]} size="large" />
+          <div className="min-w-0">
+            <dt className="text-small text-muted">{figure.label}</dt>
+            <dd
+              className={cn(
+                "mt-0.5 text-figure",
+                figure.value && figure.income && "text-down",
+              )}
+            >
+              {figure.value ?? <Skeleton className="h-lh w-24" />}
+            </dd>
+          </div>
         </Card>
       ))}
     </dl>

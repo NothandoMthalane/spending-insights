@@ -40,12 +40,16 @@ export function buildTrendRows(
   granularity: Granularity,
   points: Trend["points"],
 ): TrendRow[] {
+  const highestCents = Math.max(
+    ...points.map(({ spent }) => spent.amountCents),
+  );
   return points.map(({ from, to, spent }) => ({
     from,
     to,
     axisLabel: formatAxisLabel(granularity, from),
     label: formatBucket(granularity, from, to),
     spentCents: spent.amountCents,
+    highest: spent.amountCents > 0 && spent.amountCents === highestCents,
   }));
 }
 

@@ -1,6 +1,8 @@
+import { ChartPie } from "lucide-react";
 import { Alert } from "@/design-system/ui/alert";
 import { Button } from "@/design-system/ui/button";
 import { Card } from "@/design-system/ui/card";
+import { CategoryIcon } from "@/design-system/ui/category-icon";
 import { Skeleton } from "@/design-system/ui/skeleton";
 import type { CategoryState, CategoryView } from "../types";
 import { CategoryList } from "./category-list";
@@ -71,13 +73,16 @@ export function CategoryCard({
     <Card>
       <section aria-labelledby={HEADING_ID} aria-busy={busy || undefined}>
         <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4">
-          <div>
-            <h2 id={HEADING_ID} className="text-h2">
-              Spending by category
-            </h2>
-            {state.status === "ready" ? (
-              <p className="text-small text-muted">{state.summary}</p>
-            ) : null}
+          <div className="flex items-start gap-3">
+            <CategoryIcon icon={ChartPie} />
+            <div>
+              <h2 id={HEADING_ID} className="text-h2">
+                Spending by category
+              </h2>
+              {state.status === "ready" ? (
+                <p className="text-small text-muted">{state.summary}</p>
+              ) : null}
+            </div>
           </div>
           {state.status === "ready" ? (
             <Button

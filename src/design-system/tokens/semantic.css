@@ -22,6 +22,8 @@
 
   --amount-size: 32px;
   --amount-leading: 1.1;
+  --figure-size: 22px;
+  --figure-leading: 1.2;
   --h1-size: 44px;
   --h1-leading: 1.05;
   --h2-size: 24px;
@@ -61,6 +63,7 @@
   :root {
     --card-radius: 22px;
     --amount-size: 44px;
+    --figure-size: 28px;
     --h1-size: 64px;
     --h2-size: 28px;
     --h3-size: 17px;
