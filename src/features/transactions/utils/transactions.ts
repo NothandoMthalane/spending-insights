@@ -70,7 +70,12 @@ function buildTotals(
   return [moneyIn, moneyOut];
 }
 
-function buildPaging(list: TransactionList, search: string): TransactionPaging {
+function buildPaging(
+  list: TransactionList,
+  search: string,
+  refreshing: boolean,
+): TransactionPaging {
+  if (refreshing) return { previousHref: null, nextHref: null };
   const { startCursor, endCursor, hasNextPage, hasPreviousPage } =
     list.pageInfo;
   const params = new URLSearchParams(search);
@@ -115,7 +120,7 @@ export function buildTransactionsState({
       list.edges.map((edge) => edge.node),
       params.sort.startsWith("date"),
     ),
-    paging: buildPaging(list, search),
+    paging: buildPaging(list, search, refreshing),
     refreshing,
   };
 }
