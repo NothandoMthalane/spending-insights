@@ -35,6 +35,17 @@ describe("AppLayout", () => {
     ).toBeTruthy();
   });
 
+  it("links the app name to Overview in the top bar and the sidebar", () => {
+    renderAt("/transactions");
+    const brandLinks = screen.getAllByRole("link", {
+      name: "Spending Insights",
+    });
+    expect(brandLinks.map((link) => link.getAttribute("href"))).toEqual([
+      "/overview",
+      "/overview",
+    ]);
+  });
+
   it("links to Overview, Insights and Transactions in each menu", () => {
     renderAt("/overview");
     expect(menus()).toHaveLength(2);

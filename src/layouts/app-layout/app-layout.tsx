@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { BrandMark } from "@/components/brand-mark";
@@ -47,10 +48,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </a>
 
       <header className="flex min-h-15 flex-none items-center justify-between gap-2.5 bg-nav py-2 pr-2 pl-4 text-on-nav desktop:hidden [&_:focus-visible]:outline-on-nav">
-        <span className="flex items-center gap-2.5 font-display text-h2">
+        <Link
+          href="/overview"
+          className="flex min-h-11 items-center gap-2.5 rounded-lg font-display text-h2 focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
           <BrandMark className="size-6" />
           {BRAND}
-        </span>
+        </Link>
         <div className="flex">
           <ThemeToggle className={NAV_CONTROL_CLASS} />
           <SignOutButton className={NAV_CONTROL_CLASS} />
@@ -58,10 +62,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </header>
 
       <div className="hidden w-64 flex-none flex-col gap-1.5 bg-nav px-4 py-8 text-on-nav desktop:sticky desktop:top-0 desktop:flex desktop:h-dvh [&_:focus-visible]:outline-on-nav">
-        <span className="flex items-center gap-3 px-3 pb-7 font-display text-h2 leading-none">
+        <Link
+          href="/overview"
+          className="mb-7 flex min-h-11 items-center gap-3 rounded-2xl px-3 font-display text-h2 leading-none focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
           <BrandMark />
           {BRAND}
-        </span>
+        </Link>
         <nav aria-label="Main" className="flex flex-col gap-1">
           <Menu currentPath={currentPath} placement="sidebar" />
         </nav>
