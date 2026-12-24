@@ -1,8 +1,9 @@
 import { MockedProvider } from "@apollo/client/testing/react";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { GraphQLError } from "graphql";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  TransactionCategoriesDocument,
   TransactionsDocument,
   type TransactionsQueryVariables,
 } from "@/__generated__/graphql";
@@ -97,10 +98,23 @@ function listMock(
 
 type Mock = ReturnType<typeof listMock>;
 
+const categoriesMock = {
+  request: { query: TransactionCategoriesDocument },
+  result: {
+    data: {
+      categories: [
+        { __typename: "Category", id: "groceries", name: "Groceries" },
+        { __typename: "Category", id: "income", name: "Income" },
+      ],
+    },
+  },
+  maxUsageCount: Number.POSITIVE_INFINITY,
+};
+
 function renderAt(search: string, mocks: Mock[]) {
   searchParams.current = new URLSearchParams(search);
   return render(
-    <MockedProvider mocks={mocks}>
+    <MockedProvider mocks={[categoriesMock, ...mocks]}>
       <TransactionsModule periodControl={<p>Period control</p>} />
     </MockedProvider>,
   );
@@ -109,6 +123,8 @@ function renderAt(search: string, mocks: Mock[]) {
 const section = () => screen.getByRole("region", { name: "Transactions" });
 
 describe("TransactionsModule", () => {
+  beforeEach(() => push.mockClear());
+
   it("shows a skeleton while loading", () => {
     renderAt("", [listMock({ first: 25 }, listData(ROWS))]);
 
@@ -326,5 +342,66 @@ describe("TransactionsModule", () => {
     expect(
       screen.getByRole("link", { name: "Clear filters" }).getAttribute("href"),
     ).toBe("/transactions?month=2026-11");
+  });
+
+  it("searches by merchant from the URL and shows the search text", async () => {
+    renderAt("q=wool", [
+      listMock({ filter: { search: "wool" }, first: 25 }, listData([ROWS[2]])),
+    ]);
+
+    expect(await screen.findAllByText("Woolworths")).toBeTruthy();
+    expect(
+      screen.getByRole<HTMLInputElement>("searchbox", {
+        name: "Search merchants",
+      }).value,
+    ).toBe("wool");
+  });
+
+  it("goes to the first page of the search after typing pauses", async () => {
+    renderAt("month=2026-11&after=c-t1", [
+      listMock(
+        { period: { month: "2026-11" }, first: 25, after: "c-t1" },
+        listData(ROWS),
+      ),
+    ]);
+    await screen.findAllByText("Checkers");
+    vi.useFakeTimers();
+    try {
+      fireEvent.change(
+        screen.getByRole("searchbox", { name: "Search merchants" }),
+        { target: { value: "spar" } },
+      );
+      act(() => vi.advanceTimersByTime(299));
+      expect(push).not.toHaveBeenCalled();
+      act(() => vi.advanceTimersByTime(1));
+    } finally {
+      vi.useRealTimers();
+    }
+
+    expect(push).toHaveBeenCalledWith("/transactions?month=2026-11&q=spar");
+  });
+
+  it("filters by category and goes to the first page", async () => {
+    renderAt("type=out&category=groceries&after=c-t1", [
+      listMock(
+        {
+          filter: { direction: "DEBIT", categoryId: "groceries" },
+          first: 25,
+          after: "c-t1",
+        },
+        listData(ROWS),
+      ),
+    ]);
+
+    const select = await screen.findByRole<HTMLSelectElement>("combobox", {
+      name: "Category",
+    });
+    await screen.findByRole("option", { name: "Income" });
+    expect(select.value).toBe("/transactions?type=out&category=groceries");
+    fireEvent.change(select, {
+      target: { value: "/transactions?type=out&category=income" },
+    });
+
+    expect(push).toHaveBeenCalledWith("/transactions?type=out&category=income");
   });
 });

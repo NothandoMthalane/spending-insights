@@ -1,11 +1,19 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { TransactionControls } from "../components/transaction-controls";
-import { TransactionSort } from "../components/transaction-sort";
+import { TransactionSearch } from "../components/transaction-search";
+import { TransactionSelect } from "../components/transaction-select";
 import { TransactionTabs } from "../components/transaction-tabs";
 import type { TransactionControls as Controls } from "../types";
 
 const controls: Controls = {
+  category: {
+    selectedHref: "/transactions",
+    options: [
+      { label: "All categories", href: "/transactions" },
+      { label: "Fees", href: "/transactions?category=fees" },
+    ],
+  },
   tabs: [
     { label: "All", href: "/transactions", current: false },
     { label: "Money in", href: "/transactions?type=in", current: true },
@@ -34,10 +42,17 @@ describe("TransactionTabs", () => {
   });
 });
 
-describe("TransactionSort", () => {
+describe("TransactionSelect", () => {
   it("is a labelled select that reports the chosen href", () => {
     const onSelect = vi.fn();
-    render(<TransactionSort sort={controls.sort} onSelect={onSelect} />);
+    render(
+      <TransactionSelect
+        label="Sort by"
+        icon={null}
+        choices={controls.sort}
+        onSelect={onSelect}
+      />,
+    );
 
     const select = screen.getByRole("combobox", { name: "Sort by" });
     expect((select as HTMLSelectElement).value).toBe("/transactions");
@@ -49,13 +64,37 @@ describe("TransactionSort", () => {
   });
 });
 
+describe("TransactionSearch", () => {
+  it("is a labelled search box that reports what is typed", () => {
+    const onChange = vi.fn();
+    render(<TransactionSearch value="Sp" onChange={onChange} />);
+
+    const input = screen.getByRole("searchbox", { name: "Search merchants" });
+    expect((input as HTMLInputElement).value).toBe("Sp");
+    fireEvent.change(input, { target: { value: "Spar" } });
+
+    expect(onChange).toHaveBeenCalledWith("Spar");
+  });
+});
+
 describe("TransactionControls", () => {
-  it("shows the tabs and the sort", () => {
-    render(<TransactionControls controls={controls} onSelect={() => {}} />);
+  it("shows the tabs, search, category and sort", () => {
+    render(
+      <TransactionControls
+        controls={controls}
+        searchText=""
+        onSearchChange={() => {}}
+        onSelect={() => {}}
+      />,
+    );
 
     expect(
       screen.getByRole("navigation", { name: "Transaction type" }),
     ).toBeTruthy();
+    expect(
+      screen.getByRole("searchbox", { name: "Search merchants" }),
+    ).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: "Category" })).toBeTruthy();
     expect(screen.getByRole("combobox", { name: "Sort by" })).toBeTruthy();
   });
 });
