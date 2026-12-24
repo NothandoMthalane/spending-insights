@@ -5,7 +5,9 @@ const monthBar = (page: Page) =>
   page.getByRole("group", { name: "Choose a month" });
 
 const periodHeading = (page: Page) =>
-  page.getByRole("heading", { level: 2 }).first();
+  page
+    .getByRole("region", { name: "Choose a period" })
+    .getByRole("heading", { level: 3 });
 
 test.beforeEach(async ({ page }) => {
   await signInAsGuest(page);

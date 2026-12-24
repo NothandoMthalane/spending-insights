@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 import type * as React from "react";
 import { cn } from "@/utils/cn";
 
@@ -12,7 +13,7 @@ export function Field({ label, icon, children, className }: FieldProps) {
   return (
     <label
       className={cn(
-        "flex min-h-11 items-center gap-2 rounded-lg border border-field bg-card px-3 text-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary",
+        "relative flex min-h-11 items-center gap-2 rounded-lg border border-field bg-card px-3 text-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary",
         className,
       )}
     >
@@ -41,5 +42,20 @@ export function Select({
   className,
   ...props
 }: React.ComponentProps<"select">) {
-  return <select className={cn(CONTROL, className)} {...props} />;
+  return (
+    <>
+      <select
+        className={cn(
+          CONTROL,
+          "-mr-3 cursor-pointer self-stretch pr-9",
+          className,
+        )}
+        {...props}
+      />
+      <ChevronDown
+        aria-hidden="true"
+        className="pointer-events-none absolute right-3 size-4"
+      />
+    </>
+  );
 }
