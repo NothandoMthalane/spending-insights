@@ -1,6 +1,7 @@
-# Local only, except the decision records and runbook
+# Local only, except the decision records, runbook and README images
 docs/*
 !docs/adr/
+!docs/images/
 !docs/runbook.md
 
 node_modules/
