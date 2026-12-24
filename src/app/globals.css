@@ -15,11 +15,11 @@
   }
 
   h1 {
-    @apply text-h1;
+    @apply font-display text-h1;
   }
 
   h2 {
-    @apply text-h2;
+    @apply font-display text-h2;
   }
 
   h3 {

@@ -13,16 +13,20 @@
   --color-line: var(--line);
   --color-tint: var(--tint);
 
+  --radius-card: var(--card-radius);
+  --shadow-card: var(--card-shadow);
+
   --breakpoint-desktop: 900px;
 
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+  --font-display: var(--font-cormorant), Georgia, serif;
 
   --text-amount: var(--amount-size);
   --text-amount--line-height: var(--amount-leading);
-  --text-amount--font-weight: 700;
+  --text-amount--font-weight: 500;
   --text-h1: var(--h1-size);
   --text-h1--line-height: var(--h1-leading);
-  --text-h1--font-weight: 700;
+  --text-h1--font-weight: 600;
   --text-h2: var(--h2-size);
   --text-h2--line-height: var(--h2-leading);
   --text-h2--font-weight: 600;

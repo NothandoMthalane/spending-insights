@@ -3,12 +3,12 @@ import type * as React from "react";
 import { cn } from "@/utils/cn";
 
 export const buttonVariants = cva(
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg text-body font-medium disabled:opacity-50 disabled:pointer-events-none",
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full text-body font-normal disabled:opacity-50 disabled:pointer-events-none",
   {
     variants: {
       variant: {
-        outline: "border border-field bg-card px-4 text-text",
-        primary: "border border-primary bg-primary px-4 text-on-primary",
+        outline: "border border-field bg-card px-5 text-text",
+        primary: "border border-primary bg-primary px-5 text-on-primary",
         link: "px-2 text-primary underline-offset-4 hover:underline",
       },
       size: {

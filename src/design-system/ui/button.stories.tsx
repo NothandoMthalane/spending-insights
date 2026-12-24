@@ -25,6 +25,16 @@ export const Icon: Story = {
   },
 };
 
+export const Together: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button variant="primary">Continue as guest</Button>
+      <Button variant="outline">Last 3 months</Button>
+      <Button variant="link">View as table</Button>
+    </div>
+  ),
+};
+
 export const Disabled: Story = { args: { variant: "primary", disabled: true } };
 
 export const LinkStyledAnchor: Story = {
