@@ -197,7 +197,7 @@ There is no severity scale and no response target, because the app is run by one
   1. Check whether you are on the "Slow connection" demo customer. It waits about 2 seconds on purpose.
   2. _(read-only)_ In the network tab, time the `/api/graphql` calls. The server log line for each call has `durationMs`.
   3. The first request after a quiet period on Vercel can be slower because the serverless function starts cold. [Inferred from the hosting model; not measured]
-  4. Longer ranges (the last 12 months) read more transactions, so they are slower than a single month.
+  4. Longer ranges (the last 12 months) read more transactions, so they are slower than a single month. The reasons, and what would change at a much larger scale, are in [`docs/adr/0012-scaling-to-millions-of-customers.md`](adr/0012-scaling-to-millions-of-customers.md).
 - **Healthy looks like:** sections fill in within a second or two on a normal connection. [No performance target is defined, and none is measured in production.]
 - **If it differs:** capture the slow operation, its `durationMs` and the period, and open an issue.
 - **Escalation:** the owner.
@@ -281,5 +281,6 @@ flowchart LR
 - [`docs/adr/0004-release-pipeline.md`](adr/0004-release-pipeline.md): why the pipeline works this way.
 - [`docs/adr/0007-guest-sessions.md`](adr/0007-guest-sessions.md): how sessions work.
 - [`docs/adr/0009-calendar-periods.md`](adr/0009-calendar-periods.md): how periods and comparisons are worked out.
+- [`docs/adr/0012-scaling-to-millions-of-customers.md`](adr/0012-scaling-to-millions-of-customers.md): what would change for a much larger number of customers.
 - Releases: https://github.com/NothandoMthalane/spending-insights/releases
 - Issues: https://github.com/NothandoMthalane/spending-insights/issues
