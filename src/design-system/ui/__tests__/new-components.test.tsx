@@ -77,4 +77,17 @@ describe("Field", () => {
     );
     expect(container.firstElementChild?.className).toContain("min-h-11");
   });
+
+  it("gives the select itself a 44px tap height over the field border", () => {
+    render(
+      <Field label="Category">
+        <Select>
+          <option>All</option>
+        </Select>
+      </Field>,
+    );
+    const select = screen.getByRole("combobox", { name: "Category" });
+    expect(select.className).toContain("min-h-11");
+    expect(select.className).toContain("-my-px");
+  });
 });
