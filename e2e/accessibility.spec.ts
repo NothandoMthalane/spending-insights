@@ -60,6 +60,27 @@ const PAGES: AuditedPage[] = [
       ).toBeVisible();
     },
   },
+  {
+    name: "transactions",
+    path: "/transactions",
+    signedIn: true,
+    ready: async (page) => {
+      await expect(
+        page
+          .getByRole("region", { name: "Transactions" })
+          .getByRole("heading", { level: 2 }),
+      ).toHaveText("35 transactions");
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    },
+  },
+  {
+    name: "transactions with no matches",
+    path: "/transactions?q=zzzz",
+    signedIn: true,
+    ready: async (page) => {
+      await expect(page.getByText("No transactions match")).toBeVisible();
+    },
+  },
   { name: "not found", path: "/no-such-page", signedIn: true },
 ];
 
