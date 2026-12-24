@@ -244,6 +244,17 @@ describe("buildTransactionsState", () => {
     });
   });
 
+  it("has no paging links while the list is refreshing", () => {
+    const list = {
+      ...LIST,
+      pageInfo: { ...LIST.pageInfo, hasPreviousPage: true },
+    };
+    expect(ready({ list, refreshing: true }).paging).toEqual({
+      previousHref: null,
+      nextHref: null,
+    });
+  });
+
   it("reports a refresh in progress", () => {
     expect(ready({ refreshing: true }).refreshing).toBe(true);
   });
