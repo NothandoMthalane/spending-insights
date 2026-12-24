@@ -81,6 +81,7 @@ const TEXT_PAIRS = [
   ["text", "tint"],
   ["muted", "tint"],
   ["primary", "tint"],
+  ["on-nav", "nav"],
 ];
 const NON_TEXT_PAIRS = [
   ["field", "page"],
@@ -88,6 +89,7 @@ const NON_TEXT_PAIRS = [
   ["bar", "card"],
   ["primary", "card"],
   ["primary", "page"],
+  ["on-nav", "nav"],
 ];
 
 describe("dark theme", () => {

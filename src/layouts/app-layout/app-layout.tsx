@@ -2,6 +2,7 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import { BrandMark } from "@/components/brand-mark";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { MenuLinks } from "./components/menu-links";
 import { SignOutButton } from "./components/sign-out-button";
@@ -9,7 +10,8 @@ import { buildPeriodSearch, parsePeriodParams } from "@/utils/period-params";
 
 const MAIN_ID = "main-content";
 const BRAND = "Spending Insights";
-const SIDEBAR_CONTROL_CLASS = "w-full justify-start gap-3 text-muted";
+const NAV_CONTROL_CLASS = "text-on-nav hover:bg-nav-hover";
+const SIDEBAR_CONTROL_CLASS = `${NAV_CONTROL_CLASS} min-h-12 w-full justify-start gap-3.5 rounded-2xl px-4`;
 
 type MenuProps = React.ComponentProps<typeof MenuLinks>;
 
@@ -43,16 +45,22 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         Skip to content
       </a>
 
-      <header className="flex flex-none items-center justify-between border-b border-line bg-card py-2 pr-2 pl-4 desktop:hidden">
-        <span className="font-semibold">{BRAND}</span>
+      <header className="flex min-h-15 flex-none items-center justify-between gap-2.5 bg-nav py-2 pr-2 pl-4 text-on-nav desktop:hidden [&_:focus-visible]:outline-on-nav">
+        <span className="flex items-center gap-2.5 font-display text-h2">
+          <BrandMark className="size-6" />
+          {BRAND}
+        </span>
         <div className="flex">
-          <ThemeToggle />
-          <SignOutButton />
+          <ThemeToggle className={NAV_CONTROL_CLASS} />
+          <SignOutButton className={NAV_CONTROL_CLASS} />
         </div>
       </header>
 
-      <div className="hidden w-58 flex-none flex-col gap-1 border-r border-line bg-card px-3 py-6 desktop:sticky desktop:top-0 desktop:flex desktop:h-dvh">
-        <span className="px-3 pb-5 font-semibold">{BRAND}</span>
+      <div className="hidden w-64 flex-none flex-col gap-1.5 bg-nav px-4 py-8 text-on-nav desktop:sticky desktop:top-0 desktop:flex desktop:h-dvh [&_:focus-visible]:outline-on-nav">
+        <span className="flex items-center gap-3 px-3 pb-7 font-display text-h2 leading-none">
+          <BrandMark />
+          {BRAND}
+        </span>
         <nav aria-label="Main" className="flex flex-col gap-1">
           <Menu currentPath={currentPath} placement="sidebar" />
         </nav>
@@ -71,7 +79,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
       <nav
         aria-label="Main"
-        className="grid flex-none grid-cols-3 border-t border-line bg-card p-1.5 pb-[calc(--spacing(1.5)+env(safe-area-inset-bottom))] desktop:hidden"
+        className="grid flex-none grid-cols-3 border-t border-line bg-card px-2 pt-2 pb-[calc(--spacing(2)+env(safe-area-inset-bottom))] shadow-card desktop:hidden"
       >
         <Menu currentPath={currentPath} placement="bottom" />
       </nav>
