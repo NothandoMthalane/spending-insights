@@ -1,0 +1,6 @@
+query TransactionCategories {
+  categories {
+    id
+    name
+  }
+}

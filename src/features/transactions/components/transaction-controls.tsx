@@ -1,21 +1,45 @@
+import { ArrowDownUp, ListFilter } from "lucide-react";
 import type { TransactionControls as Controls } from "../types";
-import { TransactionSort } from "./transaction-sort";
+import { TransactionSearch } from "./transaction-search";
+import { TransactionSelect } from "./transaction-select";
 import { TransactionTabs } from "./transaction-tabs";
 
 export function TransactionControls({
   controls,
+  searchText,
+  onSearchChange,
   onSelect,
 }: {
   controls: Controls;
+  searchText: string;
+  onSearchChange: (text: string) => void;
   onSelect: (href: string) => void;
 }) {
   return (
-    <div className="flex flex-col gap-3 desktop:flex-row desktop:items-center desktop:justify-between">
+    <div className="flex flex-col gap-3">
       <div className="desktop:w-96">
         <TransactionTabs tabs={controls.tabs} />
       </div>
-      <div className="desktop:w-56">
-        <TransactionSort sort={controls.sort} onSelect={onSelect} />
+      <div className="flex flex-col gap-3 desktop:flex-row">
+        <div className="desktop:flex-1">
+          <TransactionSearch value={searchText} onChange={onSearchChange} />
+        </div>
+        <div className="desktop:w-56">
+          <TransactionSelect
+            label="Category"
+            icon={<ListFilter />}
+            choices={controls.category}
+            onSelect={onSelect}
+          />
+        </div>
+        <div className="desktop:w-56">
+          <TransactionSelect
+            label="Sort by"
+            icon={<ArrowDownUp />}
+            choices={controls.sort}
+            onSelect={onSelect}
+          />
+        </div>
       </div>
     </div>
   );

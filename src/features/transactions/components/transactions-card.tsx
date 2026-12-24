@@ -34,11 +34,11 @@ function Body({ state }: { state: TransactionsState }) {
     case "empty":
       return state.clearHref ? (
         <Alert tone="empty" centered title="No transactions match">
-          Try another tab, or clear the filters to see everything in this
-          period.
+          Try a different search, tab or category, or clear the filters to see
+          everything in this period.
           <Link
             href={state.clearHref}
-            className={cn(buttonVariants(), "mt-3 inline-flex")}
+            className={cn(buttonVariants(), "mx-auto mt-3 flex w-fit")}
           >
             Clear filters
           </Link>

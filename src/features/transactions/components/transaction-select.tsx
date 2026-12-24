@@ -1,21 +1,25 @@
-import { ArrowDownUp } from "lucide-react";
+import type * as React from "react";
 import { Field, Select } from "@/design-system/ui/field";
-import type { TransactionControls } from "../types";
+import type { TransactionSelect as Choices } from "../types";
 
-export function TransactionSort({
-  sort,
+export function TransactionSelect({
+  label,
+  icon,
+  choices,
   onSelect,
 }: {
-  sort: TransactionControls["sort"];
+  label: string;
+  icon: React.ReactNode;
+  choices: Choices;
   onSelect: (href: string) => void;
 }) {
   return (
-    <Field label="Sort by" icon={<ArrowDownUp />}>
+    <Field label={label} icon={icon}>
       <Select
-        value={sort.selectedHref}
+        value={choices.selectedHref}
         onChange={(event) => onSelect(event.target.value)}
       >
-        {sort.options.map((option) => (
+        {choices.options.map((option) => (
           <option key={option.href} value={option.href}>
             {option.label}
           </option>

@@ -1,5 +1,6 @@
 import type {
   TransactionDirection,
+  TransactionCategoriesQuery,
   TransactionsQuery,
 } from "@/__generated__/graphql";
 import type { PeriodSelection } from "@/utils/period-params";
@@ -10,10 +11,14 @@ export type TransactionParams = {
   period: PeriodSelection | null;
   direction?: TransactionDirection;
   categoryId?: string;
+  search?: string;
   sort: string;
   after?: string;
   before?: string;
 };
+
+export type TransactionCategory =
+  TransactionCategoriesQuery["categories"][number];
 
 export type TransactionsResult = {
   list?: TransactionList;
@@ -59,12 +64,15 @@ export type TransactionTab = {
   current: boolean;
 };
 
+export type TransactionSelect = {
+  selectedHref: string;
+  options: { label: string; href: string }[];
+};
+
 export type TransactionControls = {
   tabs: TransactionTab[];
-  sort: {
-    selectedHref: string;
-    options: { label: string; href: string }[];
-  };
+  category: TransactionSelect;
+  sort: TransactionSelect;
 };
 
 export type TransactionsState =

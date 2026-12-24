@@ -36,6 +36,7 @@ export function parseTransactionParams(
         ? DIRECTIONS[type]
         : undefined,
     categoryId: params.get("category") || undefined,
+    search: params.get("q")?.trim() || undefined,
     sort: sort !== null && Object.hasOwn(SORTS, sort) ? sort : DEFAULT_SORT,
     after: params.get("after") || undefined,
     before: params.get("before") || undefined,
@@ -46,17 +47,19 @@ export function buildTransactionsVariables({
   period,
   direction,
   categoryId,
+  search,
   sort,
   after,
   before,
 }: TransactionParams): TransactionsQueryVariables {
   return {
     ...(period ? { period } : {}),
-    ...(direction || categoryId
+    ...(direction || categoryId || search
       ? {
           filter: {
             ...(direction ? { direction } : {}),
             ...(categoryId ? { categoryId } : {}),
+            ...(search ? { search } : {}),
           },
         }
       : {}),

@@ -9,7 +9,17 @@ const meta = {
   parameters: { layout: "padded" },
   args: {
     onSelect: () => {},
+    onSearchChange: () => {},
+    searchText: "",
     controls: {
+      category: {
+        selectedHref: "/transactions",
+        options: [
+          { label: "All categories", href: "/transactions" },
+          { label: "Groceries", href: "/transactions?category=groceries" },
+          { label: "Fees", href: "/transactions?category=fees" },
+        ],
+      },
       tabs: [
         { label: "All", href: "/transactions", current: true },
         { label: "Money in", href: "/transactions?type=in", current: false },
@@ -35,6 +45,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const Searching: Story = { args: { searchText: "Woolworths" } };
 
 export const Dark: Story = { globals: { theme: "dark" } };
 

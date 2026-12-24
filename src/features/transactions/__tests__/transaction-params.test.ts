@@ -12,11 +12,14 @@ const parse = (search: string) =>
 describe("parseTransactionParams", () => {
   it("reads the period, type, category and cursors", () => {
     expect(
-      parse("month=2026-11&type=out&category=fees&after=abc&before=xyz"),
+      parse(
+        "month=2026-11&type=out&category=fees&q=%20Spar%20&after=abc&before=xyz",
+      ),
     ).toEqual({
       period: { month: "2026-11" },
       direction: "DEBIT",
       categoryId: "fees",
+      search: "Spar",
       sort: "date-desc",
       after: "abc",
       before: "xyz",
@@ -34,6 +37,7 @@ describe("parseTransactionParams", () => {
       period: null,
       direction: undefined,
       categoryId: undefined,
+      search: undefined,
       sort: "date-desc",
       after: undefined,
       before: undefined,
@@ -79,11 +83,11 @@ describe("buildTransactionsVariables", () => {
   it("sends the period and filters", () => {
     expect(
       buildTransactionsVariables(
-        parse("range=last-3-months&type=in&category=income"),
+        parse("range=last-3-months&type=in&category=income&q=acme"),
       ),
     ).toEqual({
       period: { range: "LAST_3_MONTHS" },
-      filter: { direction: "CREDIT", categoryId: "income" },
+      filter: { direction: "CREDIT", categoryId: "income", search: "acme" },
       first: 25,
     });
   });
