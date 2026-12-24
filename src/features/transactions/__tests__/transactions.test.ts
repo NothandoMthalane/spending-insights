@@ -190,6 +190,15 @@ describe("buildTransactionsState", () => {
     expect(ready({ list }).groups[0].heading).toBe("December 2026");
   });
 
+  it("carries the list's query string to each row's link", () => {
+    const search = "month=2026-11&type=out";
+    const params = parseTransactionParams(new URLSearchParams(search));
+    const [december] = ready({ params, search }).groups;
+    expect(december.rows[0].href).toBe(
+      "/transactions/t1?from=%2Ftransactions%3Fmonth%3D2026-11%26type%3Dout",
+    );
+  });
+
   it("builds a row with its link, date, category and amount", () => {
     const [december, november] = ready().groups;
     expect(december.rows[0]).toEqual({

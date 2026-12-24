@@ -56,14 +56,18 @@ export function TransactionTable({ groups }: { groups: TransactionGroup[] }) {
                     >
                       {row.merchant}
                     </Link>
-                    <TransactionBadges row={row} />
+                    <TransactionBadges kind={row.kind} pending={row.pending} />
                   </span>
                 </span>
               </td>
               <td className="py-3 pr-2 text-muted">{row.categoryName}</td>
               <td className="py-3 pr-2 text-muted">{row.date}</td>
               <td className="py-3 text-right">
-                <TransactionAmount row={row} className="text-body" />
+                <TransactionAmount
+                  amount={row.amount}
+                  kind={row.kind}
+                  className="text-body"
+                />
               </td>
               <td className="py-3 pl-2">
                 <ChevronRight
