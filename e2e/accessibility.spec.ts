@@ -71,7 +71,6 @@ const PAGES: AuditedPage[] = [
           .getByRole("region", { name: "Transactions" })
           .getByRole("heading", { level: 2 }),
       ).toHaveText("35 transactions");
-      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     },
   },
   {

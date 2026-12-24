@@ -23,10 +23,13 @@ export function TransactionList({ groups }: { groups: TransactionGroup[] }) {
           ) : null}
           <ul>
             {group.rows.map((row) => (
-              <li key={row.id} className="border-b border-line last:border-b-0">
+              <li
+                key={row.id}
+                className="@container border-b border-line last:border-b-0"
+              >
                 <Link
                   href={row.href}
-                  className="grid min-h-11 grid-cols-[36px_minmax(0,1fr)_auto_20px] items-center gap-x-3 rounded-md py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  className="grid min-h-11 grid-cols-[36px_minmax(0,1fr)_1.25rem] @min-[17rem]:grid-cols-[36px_minmax(0,1fr)_auto_1.25rem] items-center gap-x-3 rounded-md py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   <CategoryAvatar categoryId={row.categoryId} />
                   <span className="min-w-0">
@@ -38,10 +41,14 @@ export function TransactionList({ groups }: { groups: TransactionGroup[] }) {
                     </span>
                     <TransactionBadges kind={row.kind} pending={row.pending} />
                   </span>
-                  <TransactionAmount amount={row.amount} kind={row.kind} />
+                  <TransactionAmount
+                    amount={row.amount}
+                    kind={row.kind}
+                    className="col-start-2 @min-[17rem]:col-start-auto"
+                  />
                   <ChevronRight
                     aria-hidden="true"
-                    className="size-5 text-muted"
+                    className="col-start-3 row-start-1 size-5 text-muted @min-[17rem]:col-start-4"
                   />
                 </Link>
               </li>

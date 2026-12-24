@@ -17,11 +17,11 @@ export function TransactionControls({
 }) {
   return (
     <div className="flex flex-col gap-3">
-      <div className="desktop:w-96">
+      <div className="desktop:w-fit desktop:min-w-[384px]">
         <TransactionTabs tabs={controls.tabs} />
       </div>
-      <div className="flex flex-col gap-3 desktop:flex-row">
-        <div className="desktop:flex-1">
+      <div className="flex flex-col gap-3 desktop:flex-row desktop:flex-wrap">
+        <div className="desktop:flex-1 desktop:basis-60">
           <TransactionSearch value={searchText} onChange={onSearchChange} />
         </div>
         <div className="desktop:w-56">

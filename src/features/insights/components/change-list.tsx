@@ -23,18 +23,21 @@ export function ChangeList({
   return (
     <ul className="mt-2">
       {rows.map((row) => (
-        <li key={row.id} className="border-b border-line last:border-b-0">
+        <li
+          key={row.id}
+          className="@container border-b border-line last:border-b-0"
+        >
           <Link
             href={row.href}
-            className="grid min-h-11 grid-cols-[36px_minmax(0,1fr)_auto_20px] items-center gap-x-3 rounded-md py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="grid min-h-11 grid-cols-[36px_minmax(0,1fr)_1.25rem] @min-[17rem]:grid-cols-[36px_minmax(0,1fr)_auto_1.25rem] items-center gap-x-3 rounded-md py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <CategoryAvatar categoryId={row.id} />
             <span className="min-w-0">
               <span className="block font-medium">{row.name}</span>
               <span className="block text-small text-muted">{row.amounts}</span>
             </span>
-            <span className="text-right">
-              <span className="flex items-center justify-end gap-1 font-semibold">
+            <span className="col-start-2 @min-[17rem]:col-start-auto @min-[17rem]:text-right">
+              <span className="flex items-center gap-1 font-semibold @min-[17rem]:justify-end">
                 <Icon
                   aria-hidden="true"
                   className={
@@ -45,7 +48,10 @@ export function ChangeList({
               </span>
               <span className="block text-small text-muted">{row.percent}</span>
             </span>
-            <ChevronRight aria-hidden="true" className="size-5 text-muted" />
+            <ChevronRight
+              aria-hidden="true"
+              className="col-start-3 row-start-1 size-5 text-muted @min-[17rem]:col-start-4"
+            />
           </Link>
         </li>
       ))}

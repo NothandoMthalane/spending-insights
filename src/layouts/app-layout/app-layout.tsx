@@ -35,7 +35,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const currentPath = usePathname() ?? "";
 
   return (
-    <div className="flex min-h-dvh flex-col desktop:flex-row">
+    <div className="flex h-dvh flex-col overflow-hidden desktop:h-auto desktop:min-h-dvh desktop:flex-row desktop:overflow-visible">
       <a
         href={`#${MAIN_ID}`}
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-10 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-lg focus:bg-card focus:px-4 focus:text-primary"
@@ -43,7 +43,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         Skip to content
       </a>
 
-      <header className="flex items-center justify-between border-b border-line bg-card py-2 pr-2 pl-4 desktop:hidden">
+      <header className="flex flex-none items-center justify-between border-b border-line bg-card py-2 pr-2 pl-4 desktop:hidden">
         <span className="font-semibold">{BRAND}</span>
         <div className="flex">
           <ThemeToggle />
@@ -64,14 +64,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
       <main
         id={MAIN_ID}
-        className="flex min-w-0 flex-1 flex-col px-4 pt-5 pb-6 desktop:p-8"
+        className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-4 pt-5 pb-6 desktop:overflow-visible desktop:p-8"
       >
         {children}
       </main>
 
       <nav
         aria-label="Main"
-        className="sticky bottom-0 grid grid-cols-3 border-t border-line bg-card p-1.5 pb-[calc(--spacing(1.5)+env(safe-area-inset-bottom))] desktop:hidden"
+        className="grid flex-none grid-cols-3 border-t border-line bg-card p-1.5 pb-[calc(--spacing(1.5)+env(safe-area-inset-bottom))] desktop:hidden"
       >
         <Menu currentPath={currentPath} placement="bottom" />
       </nav>
