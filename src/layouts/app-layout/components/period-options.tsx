@@ -11,7 +11,7 @@ export const RANGE_LABELS: Record<RangePreset, string> = {
   LAST_12_MONTHS: "Last 12 months",
 };
 
-const RANGES = Object.keys(RANGE_LABELS) as RangePreset[];
+const RANGES: RangePreset[] = ["LAST_3_MONTHS", "LAST_12_MONTHS"];
 
 const OPTION_CLASS =
   "relative min-h-11 rounded-lg text-small text-muted before:absolute before:inset-x-3 before:bottom-1 before:h-0.5 before:rounded-full hover:bg-tint disabled:pointer-events-none disabled:opacity-40";

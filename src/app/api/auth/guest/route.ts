@@ -15,11 +15,10 @@ export async function POST(request: Request) {
       },
     });
 
-  if (!DEMO_CUSTOMERS.some((customer) => customer.id === customerId)) {
-    return redirect("/sign-in");
-  }
+  const customer = DEMO_CUSTOMERS.find(({ id }) => id === customerId);
+  if (!customer) return redirect("/sign-in");
 
-  const token = await createSession(customerId as string);
+  const token = await createSession(customer.id);
   return redirect(
     sanitizeReturnTo(form.get("returnTo")),
     buildSessionCookie(token, isSecureRequest(request)),

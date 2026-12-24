@@ -21,7 +21,7 @@ type ServerOptions = {
   devTools?: boolean;
 };
 
-function isIntendedError(error: unknown): boolean {
+function isIntendedError(error: unknown): error is GraphQLError {
   if (!(error instanceof GraphQLError)) return false;
   return error.originalError == null || isIntendedError(error.originalError);
 }
@@ -54,7 +54,7 @@ export function createGraphQLServer({
     cors: false,
     maskedErrors: {
       maskError: (error, message) => {
-        if (isIntendedError(error)) return error as GraphQLError;
+        if (isIntendedError(error)) return error;
         return new GraphQLError(message, {
           path: error instanceof GraphQLError ? error.path : undefined,
           extensions: { code: "INTERNAL" },
