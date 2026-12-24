@@ -11,6 +11,7 @@ import type {
   TransactionsState,
   TransactionTotal,
 } from "../types";
+import { buildClearFiltersHref } from "./transaction-controls";
 import { buildPageHref } from "./transaction-params";
 
 type TransactionNode = TransactionList["edges"][number]["node"];
@@ -32,7 +33,13 @@ function buildRow(node: TransactionNode): TransactionRow {
   };
 }
 
-function buildGroups(nodes: TransactionNode[]): TransactionGroup[] {
+function buildGroups(
+  nodes: TransactionNode[],
+  byMonth: boolean,
+): TransactionGroup[] {
+  if (!byMonth) {
+    return [{ id: "all", heading: null, rows: nodes.map(buildRow) }];
+  }
   const groups: TransactionGroup[] = [];
   for (const node of nodes) {
     const id = toJohannesburgDate(new Date(node.occurredAt)).slice(0, 7);
@@ -93,13 +100,21 @@ export function buildTransactionsState({
       : { status: "error", onRetry: retry };
   }
   if (!list) return { status: "loading" };
-  if (list.totalCount === 0) return { status: "empty" };
+  if (list.totalCount === 0) {
+    return {
+      status: "empty",
+      clearHref: buildClearFiltersHref(new URLSearchParams(search)),
+    };
+  }
 
   return {
     status: "ready",
     count: `${list.totalCount} ${list.totalCount === 1 ? "transaction" : "transactions"}`,
     totals: buildTotals(list, params),
-    groups: buildGroups(list.edges.map((edge) => edge.node)),
+    groups: buildGroups(
+      list.edges.map((edge) => edge.node),
+      params.sort.startsWith("date"),
+    ),
     paging: buildPaging(list, search),
     refreshing,
   };

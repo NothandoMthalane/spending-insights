@@ -9,13 +9,18 @@ export function TransactionList({ groups }: { groups: TransactionGroup[] }) {
   return (
     <div className="desktop:hidden">
       {groups.map((group) => (
-        <section key={group.id} aria-labelledby={`list-${group.id}`}>
-          <h3
-            id={`list-${group.id}`}
-            className="mt-3 text-label text-muted first:mt-0"
-          >
-            {group.heading}
-          </h3>
+        <section
+          key={group.id}
+          aria-labelledby={group.heading ? `list-${group.id}` : undefined}
+        >
+          {group.heading ? (
+            <h3
+              id={`list-${group.id}`}
+              className="mt-3 text-label text-muted first:mt-0"
+            >
+              {group.heading}
+            </h3>
+          ) : null}
           <ul>
             {group.rows.map((row) => (
               <li key={row.id} className="border-b border-line last:border-b-0">

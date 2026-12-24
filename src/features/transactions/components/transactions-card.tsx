@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { Alert } from "@/design-system/ui/alert";
+import { buttonVariants } from "@/design-system/ui/button";
 import { Card } from "@/design-system/ui/card";
 import { Skeleton } from "@/design-system/ui/skeleton";
 import { cn } from "@/utils/cn";
@@ -30,7 +32,18 @@ function Body({ state }: { state: TransactionsState }) {
         </Alert>
       );
     case "empty":
-      return (
+      return state.clearHref ? (
+        <Alert tone="empty" centered title="No transactions match">
+          Try another tab, or clear the filters to see everything in this
+          period.
+          <Link
+            href={state.clearHref}
+            className={cn(buttonVariants(), "mt-3 inline-flex")}
+          >
+            Clear filters
+          </Link>
+        </Alert>
+      ) : (
         <Alert tone="empty" centered title="No transactions found">
           There are no transactions in this period. Choose another period to see
           more.

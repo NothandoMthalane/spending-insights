@@ -10,6 +10,7 @@ export type TransactionParams = {
   period: PeriodSelection | null;
   direction?: TransactionDirection;
   categoryId?: string;
+  sort: string;
   after?: string;
   before?: string;
 };
@@ -37,7 +38,7 @@ export type TransactionRow = {
 
 export type TransactionGroup = {
   id: string;
-  heading: string;
+  heading: string | null;
   rows: TransactionRow[];
 };
 
@@ -52,11 +53,25 @@ export type TransactionPaging = {
   nextHref: string | null;
 };
 
+export type TransactionTab = {
+  label: string;
+  href: string;
+  current: boolean;
+};
+
+export type TransactionControls = {
+  tabs: TransactionTab[];
+  sort: {
+    selectedHref: string;
+    options: { label: string; href: string }[];
+  };
+};
+
 export type TransactionsState =
   | { status: "loading" }
   | { status: "error"; onRetry: () => void }
   | { status: "bad-period" }
-  | { status: "empty" }
+  | { status: "empty"; clearHref: string | null }
   | {
       status: "ready";
       count: string;

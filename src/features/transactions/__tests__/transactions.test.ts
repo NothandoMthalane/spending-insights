@@ -109,7 +109,33 @@ describe("buildTransactionsState", () => {
     const list = { ...LIST, totalCount: 0, edges: [] };
     expect(buildTransactionsState(result({ list }))).toEqual({
       status: "empty",
+      clearHref: null,
     });
+  });
+
+  it("offers to clear the filters when they match nothing", () => {
+    const search = "month=2026-11&type=in&sort=amount-asc&after=x";
+    const list = { ...LIST, totalCount: 0, edges: [] };
+    const params = parseTransactionParams(new URLSearchParams(search));
+    expect(buildTransactionsState(result({ list, params, search }))).toEqual({
+      status: "empty",
+      clearHref: "/transactions?month=2026-11&sort=amount-asc",
+    });
+  });
+
+  it("has one group without a heading when sorted by amount", () => {
+    const search = "sort=amount-desc";
+    const params = parseTransactionParams(new URLSearchParams(search));
+    const { groups } = ready({ params, search });
+    expect(groups).toHaveLength(1);
+    expect(groups[0].heading).toBeNull();
+    expect(groups[0].rows.map((row) => row.merchant)).toEqual([
+      "Checkers",
+      "Acme Payroll",
+      "Woolworths",
+      "Pick n Pay",
+      "Spar",
+    ]);
   });
 
   it("counts every match, not just this page", () => {

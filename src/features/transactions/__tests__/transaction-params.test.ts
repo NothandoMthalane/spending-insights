@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildFilterHref,
   buildPageHref,
   buildTransactionsVariables,
   parseTransactionParams,
@@ -16,6 +17,7 @@ describe("parseTransactionParams", () => {
       period: { month: "2026-11" },
       direction: "DEBIT",
       categoryId: "fees",
+      sort: "date-desc",
       after: "abc",
       before: "xyz",
     });
@@ -32,9 +34,16 @@ describe("parseTransactionParams", () => {
       period: null,
       direction: undefined,
       categoryId: undefined,
+      sort: "date-desc",
       after: undefined,
       before: undefined,
     });
+  });
+
+  it("reads the sort and ignores an unknown one", () => {
+    expect(parse("sort=amount-asc").sort).toBe("amount-asc");
+    expect(parse("sort=sideways").sort).toBe("date-desc");
+    expect(parse("sort=toString").sort).toBe("date-desc");
   });
 });
 
@@ -54,6 +63,16 @@ describe("buildTransactionsVariables", () => {
     expect(buildTransactionsVariables(parse("after=a&before=b"))).toEqual({
       last: 25,
       before: "b",
+    });
+  });
+
+  it("sends a sort only when it is not the default", () => {
+    expect(buildTransactionsVariables(parse("sort=date-desc"))).toEqual({
+      first: 25,
+    });
+    expect(buildTransactionsVariables(parse("sort=amount-asc"))).toEqual({
+      sort: { field: "AMOUNT", direction: "ASC" },
+      first: 25,
     });
   });
 
@@ -78,6 +97,27 @@ describe("buildPageHref", () => {
     );
     expect(buildPageHref(current, { before: "prev" })).toBe(
       "/transactions?month=2026-11&type=out&before=prev",
+    );
+  });
+});
+
+describe("buildFilterHref", () => {
+  it("sets a param, drops the cursors and keeps the other params", () => {
+    const current = new URLSearchParams(
+      "month=2026-11&after=old&before=older&type=out",
+    );
+    expect(buildFilterHref(current, "sort", "amount-asc")).toBe(
+      "/transactions?month=2026-11&type=out&sort=amount-asc",
+    );
+  });
+
+  it("removes a param when the value is empty", () => {
+    const current = new URLSearchParams("type=out&month=2026-11");
+    expect(buildFilterHref(current, "type", null)).toBe(
+      "/transactions?month=2026-11",
+    );
+    expect(buildFilterHref(new URLSearchParams("type=out"), "type", null)).toBe(
+      "/transactions",
     );
   });
 });
