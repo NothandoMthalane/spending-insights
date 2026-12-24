@@ -38,7 +38,8 @@ jobs:
       - run: ${{ matrix.run }}
 
   # The E2E tests run here, against the image a reviewer would run, on every
-  # PR and again before a release.
+  # PR and again before a release. Only Chromium runs here to keep PRs fast;
+  # WebKit runs in the release pipeline before anything goes live.
   docker:
     name: docker-e2e
     runs-on: ubuntu-latest
@@ -68,9 +69,9 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Install the browsers
-        run: npx playwright install --with-deps chromium webkit
+        run: npx playwright install --with-deps chromium
       - name: Run the E2E tests against the container
-        run: npm run test:e2e
+        run: npm run test:e2e -- --project=chromium-desktop --project=chromium-phone
       - name: Upload the test report
         if: failure()
         uses: actions/upload-artifact@v7
