@@ -157,7 +157,7 @@ The live app is on Vercel.
 
 - **Pull requests** run lint, formatting, types, tests with coverage, the build, `npm audit --audit-level=high` and a check on the PR title. All must pass before a squash-merge.
 - **Every merge to `main`** runs the same checks and a Docker end-to-end job, deploys to a private Vercel URL, checks `/api/health`, runs the end-to-end tests against that URL, then promotes that same build to the live URL and checks it responds. A passing release gets a version tag and release notes: `feat:` raises the minor version, `fix:` the patch, and other types deploy without a new version. If any step fails, the live site stays as it was. See [`docs/adr/0004-release-pipeline.md`](docs/adr/0004-release-pipeline.md).
-- **Rollback:** promote the previous deployment in the Vercel dashboard, then revert the PR on `main`.
+- **Rollback:** promote the previous deployment in the Vercel dashboard, then revert the PR on `main`. The steps are in the [runbook](docs/runbook.md).
 - **Docker:** a multi-stage build on `node:24-alpine`, using Next.js standalone output, a non-root user and a `HEALTHCHECK` on `/api/health`, on port 3000.
 
 ## Troubleshooting
@@ -172,6 +172,7 @@ The live app is on Vercel.
 ## Links
 
 - Live app: https://spending-insights-eosin.vercel.app/
+- Runbook, for when something breaks: [`docs/runbook.md`](docs/runbook.md)
 - Decision records: [`docs/adr/`](docs/adr/)
 - Releases: https://github.com/NothandoMthalane/spending-insights/releases
 - Issues: https://github.com/NothandoMthalane/spending-insights/issues
