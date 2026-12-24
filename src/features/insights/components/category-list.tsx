@@ -7,10 +7,13 @@ export function CategoryList({ rows }: { rows: CategoryRow[] }) {
   return (
     <ul className="mt-2">
       {rows.map((row) => (
-        <li key={row.id} className="border-b border-line last:border-b-0">
+        <li
+          key={row.id}
+          className="@container border-b border-line last:border-b-0"
+        >
           <Link
             href={row.href}
-            className="grid min-h-11 grid-cols-[36px_minmax(0,1fr)_auto_20px] items-center gap-x-3 gap-y-1.5 rounded-md py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="grid min-h-11 grid-cols-[36px_minmax(0,1fr)_1.25rem] @min-[17rem]:grid-cols-[36px_minmax(0,1fr)_auto_1.25rem] items-center gap-x-3 gap-y-1.5 rounded-md py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <CategoryAvatar categoryId={row.id} />
             <span className="min-w-0">
@@ -19,11 +22,16 @@ export function CategoryList({ rows }: { rows: CategoryRow[] }) {
                 {row.share} · {row.payments}
               </span>
             </span>
-            <span className="text-right font-semibold">{row.spent}</span>
-            <ChevronRight aria-hidden="true" className="size-5 text-muted" />
+            <span className="col-start-2 font-semibold @min-[17rem]:col-start-auto @min-[17rem]:text-right">
+              {row.spent}
+            </span>
+            <ChevronRight
+              aria-hidden="true"
+              className="col-start-3 row-start-1 size-5 text-muted @min-[17rem]:col-start-4"
+            />
             <span
               aria-hidden="true"
-              className="col-start-2 col-end-4 h-2 rounded-full bg-bar/20"
+              className="col-start-2 col-end-3 h-2 rounded-full bg-bar/20 @min-[17rem]:col-end-4"
             >
               <span
                 className="block h-full rounded-full bg-bar"

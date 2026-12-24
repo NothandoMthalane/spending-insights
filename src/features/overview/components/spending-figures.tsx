@@ -9,7 +9,7 @@ const HEADING_ID = "spending-figures-heading";
 
 function SpendingFiguresList({ figures }: { figures: SpendingFigure[] }) {
   return (
-    <dl className="grid grid-cols-2 gap-3 desktop:grid-cols-4 desktop:gap-5">
+    <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3 desktop:gap-5">
       {figures.map((figure) => (
         <Card key={figure.label}>
           <dt className="text-small text-muted">{figure.label}</dt>

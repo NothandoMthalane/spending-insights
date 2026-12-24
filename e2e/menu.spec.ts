@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectCurrentPage, mainMenu, signInAsGuest } from "./helpers";
+import { expectCurrentPage, mainMenu, signInAsGuest, tabKey } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await signInAsGuest(page);
@@ -21,10 +21,7 @@ test("the menu marks the current page and navigates", async ({ page }) => {
 });
 
 test("the menu works by keyboard", async ({ page, browserName }) => {
-  const tab =
-    browserName === "webkit" && process.platform === "darwin"
-      ? "Alt+Tab"
-      : "Tab";
+  const tab = tabKey(browserName);
   const target = mainMenu(page).getByRole("link", { name: "Insights" });
 
   for (let presses = 0; presses < 40; presses++) {

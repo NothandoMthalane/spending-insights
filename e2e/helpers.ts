@@ -29,3 +29,9 @@ export async function signInAsScenario(
   await page.getByRole("button", { name: description }).click();
   await page.waitForURL((url) => url.pathname !== "/sign-in");
 }
+
+export function tabKey(browserName: string) {
+  return browserName === "webkit" && process.platform === "darwin"
+    ? "Alt+Tab"
+    : "Tab";
+}
