@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { signInAsGuest } from "./helpers";
+import { signInAsGuest, signInAsScenario } from "./helpers";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const COLOR_SCHEMES = ["light", "dark"] as const;
@@ -9,6 +9,7 @@ type AuditedPage = {
   name: string;
   path: string;
   signedIn: boolean;
+  scenario?: RegExp;
   ready?: (page: Page) => Promise<void>;
 };
 
@@ -81,7 +82,94 @@ const PAGES: AuditedPage[] = [
       await expect(page.getByText("No transactions match")).toBeVisible();
     },
   },
+  {
+    name: "transaction details",
+    path: "/transactions",
+    signedIn: true,
+    ready: async (page) => {
+      await page
+        .locator('a[href^="/transactions/"]')
+        .filter({ visible: true })
+        .first()
+        .click();
+      await expect(
+        page
+          .getByRole("region", { name: "Transaction details" })
+          .getByRole("heading", { level: 1 }),
+      ).toBeVisible();
+    },
+  },
   { name: "not found", path: "/no-such-page", signedIn: true },
+  {
+    name: "new customer overview",
+    path: "/overview",
+    signedIn: true,
+    scenario: /new customer/i,
+    ready: async (page) => {
+      await expect(page.getByText("No spending in this period")).toBeVisible();
+    },
+  },
+  {
+    name: "new customer insights",
+    path: "/insights",
+    signedIn: true,
+    scenario: /new customer/i,
+    ready: async (page) => {
+      await expect(page.getByText("No payments in this period")).toBeVisible();
+    },
+  },
+  {
+    name: "new customer transactions",
+    path: "/transactions",
+    signedIn: true,
+    scenario: /new customer/i,
+    ready: async (page) => {
+      await expect(page.getByText("No transactions found")).toBeVisible();
+    },
+  },
+  {
+    name: "service problem overview",
+    path: "/overview",
+    signedIn: true,
+    scenario: /service problem/i,
+    ready: async (page) => {
+      await expect(
+        page.getByText("We couldn't compare with the last period"),
+      ).toBeVisible();
+      await expect(overviewChart(page)).toBeVisible();
+    },
+  },
+  {
+    name: "service problem insights",
+    path: "/insights",
+    signedIn: true,
+    scenario: /service problem/i,
+    ready: async (page) => {
+      await expect(
+        page.getByText("We couldn't compare with the last period"),
+      ).toBeVisible();
+    },
+  },
+  {
+    name: "overdrawn overview",
+    path: "/overview",
+    signedIn: true,
+    scenario: /overdrawn/i,
+    ready: async (page) => {
+      await expect(page.getByText("-R3 850.00").first()).toBeVisible();
+    },
+  },
+  {
+    name: "overdrawn transactions",
+    path: "/transactions",
+    signedIn: true,
+    scenario: /overdrawn/i,
+    ready: async (page) => {
+      await expect(
+        page.getByText("Declined").filter({ visible: true }).first(),
+      ).toBeVisible();
+    },
+  },
 ];
 
 async function expectAccessible(page: Page) {
@@ -100,11 +188,12 @@ async function expectNoHorizontalScroll(page: Page) {
   expect(overflow).toBe(0);
 }
 
-for (const { name, path, signedIn, ready } of PAGES) {
+for (const { name, path, signedIn, scenario, ready } of PAGES) {
   test(`${name} passes axe in light and dark and fits the screen`, async ({
     page,
   }) => {
-    if (signedIn) await signInAsGuest(page);
+    if (scenario) await signInAsScenario(page, scenario);
+    else if (signedIn) await signInAsGuest(page);
 
     for (const colorScheme of COLOR_SCHEMES) {
       await test.step(colorScheme, async () => {
