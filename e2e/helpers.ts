@@ -18,3 +18,14 @@ export async function expectCurrentPage(page: Page, label: string) {
   );
   await expect(menu.locator('[aria-current="page"]')).toHaveCount(1);
 }
+
+export async function signInAsScenario(
+  page: Page,
+  description: RegExp,
+  path = "/sign-in",
+) {
+  await page.context().clearCookies();
+  await page.goto(path);
+  await page.getByRole("button", { name: description }).click();
+  await page.waitForURL((url) => url.pathname !== "/sign-in");
+}
