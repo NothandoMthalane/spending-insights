@@ -13,10 +13,13 @@ function isCurrent(href: string, currentPath: string) {
 }
 
 const PLACEMENT_CLASS = {
-  sidebar:
-    "min-h-11 gap-3 px-3 before:inset-y-2 before:left-0 before:w-1 hover:bg-tint",
-  bottom:
-    "min-h-11 flex-col justify-center gap-0.5 p-1.5 text-label before:inset-x-4 before:top-0 before:h-1",
+  sidebar: "min-h-12 gap-3.5 rounded-2xl px-4 text-on-nav hover:bg-nav-hover",
+  bottom: "min-h-14 flex-col justify-center gap-1 text-label text-muted",
+} as const;
+
+const CURRENT_CLASS = {
+  sidebar: "bg-on-nav font-semibold text-nav hover:bg-on-nav",
+  bottom: "font-semibold text-primary",
 } as const;
 
 export function MenuLinks({
@@ -36,12 +39,20 @@ export function MenuLinks({
         href={`${href}${search}`}
         aria-current={current ? "page" : undefined}
         className={cn(
-          "relative flex items-center rounded-lg text-muted before:absolute before:rounded-full",
+          "flex items-center",
           PLACEMENT_CLASS[placement],
-          current && "bg-tint font-semibold text-primary before:bg-primary",
+          current && CURRENT_CLASS[placement],
         )}
       >
-        <Icon aria-hidden="true" className="size-5 flex-none" />
+        <span
+          className={cn(
+            "flex flex-none items-center justify-center",
+            placement === "bottom" && "h-7.5 w-14 rounded-full",
+            placement === "bottom" && current && "bg-tint",
+          )}
+        >
+          <Icon aria-hidden="true" className="size-5" />
+        </span>
         <span>{label}</span>
       </Link>
     );

@@ -11,6 +11,9 @@
   --down: var(--palette-green-600);
   --line: var(--palette-sage-200);
   --tint: var(--palette-sage-100);
+  --nav: var(--palette-green-800);
+  --on-nav: var(--palette-cream-100);
+  --nav-hover: color-mix(in srgb, var(--on-nav) 12%, var(--nav));
   --card-shadow:
     0 1px 2px color-mix(in srgb, var(--palette-green-800) 5%, transparent),
     0 8px 24px color-mix(in srgb, var(--palette-green-800) 7%, transparent);
@@ -46,6 +49,9 @@
   --down: var(--palette-mint-300);
   --line: var(--palette-forest-500);
   --tint: var(--palette-forest-600);
+  --nav: var(--palette-green-800);
+  --on-nav: var(--palette-cream-100);
+  --nav-hover: color-mix(in srgb, var(--on-nav) 12%, var(--nav));
   --card-shadow:
     0 1px 2px color-mix(in srgb, var(--palette-forest-950) 30%, transparent),
     0 8px 24px color-mix(in srgb, var(--palette-forest-950) 25%, transparent);

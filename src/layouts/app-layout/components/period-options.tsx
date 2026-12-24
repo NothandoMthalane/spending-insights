@@ -15,10 +15,11 @@ export const RANGE_LABELS: Record<RangePreset, string> = {
 const RANGES: RangePreset[] = ["LAST_3_MONTHS", "LAST_12_MONTHS"];
 
 const OPTION_CLASS =
-  "relative min-h-11 rounded-lg text-small text-muted before:absolute before:inset-x-3 before:bottom-1 before:h-0.5 before:rounded-full hover:bg-tint disabled:pointer-events-none disabled:opacity-40";
-const SELECTED_CLASS = "bg-tint font-semibold text-primary before:bg-primary";
+  "min-h-12 text-small text-muted hover:bg-tint disabled:pointer-events-none disabled:opacity-40";
+const SELECTED_CLASS =
+  "bg-primary font-semibold text-on-primary hover:bg-primary";
 const ARROW_CLASS =
-  "flex size-11 flex-none items-center justify-center rounded-lg text-muted hover:bg-tint disabled:pointer-events-none disabled:opacity-40 desktop:hidden";
+  "flex size-11 flex-none items-center justify-center rounded-full text-muted hover:bg-tint disabled:pointer-events-none disabled:opacity-40 desktop:hidden";
 
 type PeriodOptionsProps = {
   months: MonthOption[];
@@ -89,7 +90,7 @@ export function PeriodOptions({
                 onClick={() => onSelect({ month })}
                 className={cn(
                   OPTION_CLASS,
-                  "flex flex-none basis-[calc(25%-0.1875rem)] snap-start flex-col items-center justify-center py-1 desktop:flex-1 desktop:basis-0",
+                  "flex flex-none basis-[calc(25%-0.1875rem)] snap-start flex-col items-center justify-center rounded-2xl py-1 desktop:flex-1 desktop:basis-0",
                   isSelected && SELECTED_CLASS,
                 )}
               >
@@ -111,7 +112,7 @@ export function PeriodOptions({
       <div
         role="group"
         aria-label="Choose a longer period"
-        className="grid grid-cols-2 gap-1 px-1 desktop:flex"
+        className="grid grid-cols-2 gap-2 px-1 desktop:flex"
       >
         {RANGES.map((range) => {
           const isSelected =
@@ -126,7 +127,7 @@ export function PeriodOptions({
               onClick={() => onSelect({ range })}
               className={cn(
                 OPTION_CLASS,
-                "border border-field px-4",
+                "min-h-11 rounded-full border border-field px-3 whitespace-nowrap text-text desktop:px-5",
                 isSelected && SELECTED_CLASS,
               )}
             >

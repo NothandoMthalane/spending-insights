@@ -12,6 +12,9 @@
   --color-down: var(--down);
   --color-line: var(--line);
   --color-tint: var(--tint);
+  --color-nav: var(--nav);
+  --color-on-nav: var(--on-nav);
+  --color-nav-hover: var(--nav-hover);
 
   --radius-card: var(--card-radius);
   --shadow-card: var(--card-shadow);
