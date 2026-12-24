@@ -20,6 +20,8 @@ function PeriodControlSkeleton() {
       <span className="sr-only">Loading the period</span>
       <Skeleton className="h-7 w-40" />
       <Skeleton className="h-4 w-full max-w-md" />
+      <Skeleton className="h-5 w-32" />
+      <Skeleton className="h-4 w-full max-w-md" />
       <Skeleton className="h-12 w-full" />
     </Card>
   );
@@ -67,20 +69,32 @@ function PeriodControlContent() {
     : ". No earlier data to compare";
 
   return (
-    <Card className="flex flex-col gap-3">
-      <div>
-        <h2 className="text-h2 font-semibold">{title}</h2>
-        <p className="text-small text-muted">
-          {dates}
-          {comparison}
-        </p>
-      </div>
-      <PeriodOptions
-        months={buildMonthOptions(me.account.availableRange)}
-        selected={selection ?? (period.month ? { month: period.month } : null)}
-        onSelect={select}
-      />
-    </Card>
+    <section aria-labelledby="period-control-title">
+      <Card className="flex flex-col gap-3">
+        <div>
+          <h2 id="period-control-title" className="text-h2 font-semibold">
+            Choose a period
+          </h2>
+          <p className="text-small text-muted">
+            Pick a month, or the last 3 or 12 months.
+          </p>
+        </div>
+        <div>
+          <h3 className="text-h3 font-semibold">{title}</h3>
+          <p className="text-small text-muted">
+            {dates}
+            {comparison}
+          </p>
+        </div>
+        <PeriodOptions
+          months={buildMonthOptions(me.account.availableRange)}
+          selected={
+            selection ?? (period.month ? { month: period.month } : null)
+          }
+          onSelect={select}
+        />
+      </Card>
+    </section>
   );
 }
 

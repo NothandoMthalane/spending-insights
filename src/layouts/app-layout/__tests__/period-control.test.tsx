@@ -112,6 +112,38 @@ describe("PeriodControl", () => {
     expect(pressed("Nov 2026")).toBe("false");
   });
 
+  it("explains what the period control is for", async () => {
+    renderAt("", [periodMock(null, DECEMBER)]);
+    const section = await screen.findByRole("region", {
+      name: "Choose a period",
+    });
+    expect(
+      within(section).getByText("Pick a month, or the last 3 or 12 months."),
+    ).toBeTruthy();
+  });
+
+  it("scrolls the month bar a page at a time with the arrows", async () => {
+    renderAt("", [periodMock(null, DECEMBER)]);
+    await screen.findByRole("heading", { name: "December 2026" });
+    const bar = monthBar();
+    const scrollBy = vi.fn();
+    Object.defineProperties(bar, {
+      clientWidth: { value: 200 },
+      scrollWidth: { value: 600 },
+      scrollLeft: { value: 400, writable: true },
+      scrollBy: { value: scrollBy },
+    });
+    fireEvent.scroll(bar);
+
+    expect(
+      screen
+        .getByRole("button", { name: "Later months" })
+        .hasAttribute("disabled"),
+    ).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Earlier months" }));
+    expect(scrollBy).toHaveBeenCalledWith({ left: -200 });
+  });
+
   it("offers 12 months and disables those before the data starts", async () => {
     renderAt("", [periodMock(null, DECEMBER)]);
     await screen.findByRole("heading", { name: "December 2026" });

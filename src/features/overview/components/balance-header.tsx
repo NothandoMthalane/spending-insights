@@ -14,9 +14,14 @@ export function BalanceHeader({ state }: { state: BalanceState }) {
 
   return (
     <div className="grid gap-4 desktop:grid-cols-[1fr_auto] desktop:items-end">
-      <div>
+      <div className="flex flex-col gap-1">
         <h1 className="text-h1">Overview</h1>
-        <div className="text-muted">
+        <p className="max-w-prose">
+          See where your money goes: your balance, the money in and out for the
+          period you choose, the biggest change in your spending and how it
+          moved over time.
+        </p>
+        <div className="text-small text-muted">
           {ready ? ready.accountName : null}
           {loading ? <Skeleton className="h-lh w-32" /> : null}
         </div>
