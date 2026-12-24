@@ -1,9 +1,15 @@
 import { Ban, Clock } from "lucide-react";
 import { Badge } from "@/design-system/ui/badge";
-import type { TransactionRow } from "../types";
+import type { TransactionKind } from "../types";
 
-export function TransactionBadges({ row }: { row: TransactionRow }) {
-  if (row.kind === "declined") {
+export function TransactionBadges({
+  kind,
+  pending,
+}: {
+  kind: TransactionKind;
+  pending: boolean;
+}) {
+  if (kind === "declined") {
     return (
       <span className="flex flex-wrap items-center gap-x-2">
         <Badge>
@@ -14,7 +20,7 @@ export function TransactionBadges({ row }: { row: TransactionRow }) {
       </span>
     );
   }
-  if (row.pending) {
+  if (pending) {
     return (
       <Badge>
         <Clock aria-hidden="true" className="size-3.5" />

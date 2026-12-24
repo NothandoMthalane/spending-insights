@@ -1,23 +1,25 @@
 import { cn } from "@/utils/cn";
-import type { TransactionRow } from "../types";
+import type { TransactionKind } from "../types";
 
 export function TransactionAmount({
-  row,
+  amount,
+  kind,
   className,
 }: {
-  row: TransactionRow;
+  amount: string;
+  kind: TransactionKind;
   className?: string;
 }) {
   return (
     <span
       className={cn(
         "whitespace-nowrap font-semibold",
-        row.kind === "money-in" && "text-down",
-        row.kind === "declined" && "text-muted line-through",
+        kind === "money-in" && "text-down",
+        kind === "declined" && "text-muted line-through",
         className,
       )}
     >
-      {row.amount}
+      {amount}
     </span>
   );
 }

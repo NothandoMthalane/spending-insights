@@ -1,0 +1,21 @@
+query TransactionDetails($id: ID!) {
+  transaction(id: $id) {
+    id
+    type
+    accountName
+    occurredAt
+    postedOn
+    merchant
+    description
+    longDescription
+    amount {
+      amountCents
+    }
+    direction
+    status
+    category {
+      id
+      name
+    }
+  }
+}

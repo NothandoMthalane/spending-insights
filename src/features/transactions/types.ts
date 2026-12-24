@@ -1,4 +1,5 @@
 import type {
+  TransactionDetailsQuery,
   TransactionDirection,
   TransactionCategoriesQuery,
   TransactionsQuery,
@@ -29,6 +30,8 @@ export type TransactionsResult = {
   retry: () => void;
 };
 
+export type TransactionKind = "money-in" | "money-out" | "declined";
+
 export type TransactionRow = {
   id: string;
   href: string;
@@ -37,7 +40,7 @@ export type TransactionRow = {
   categoryName: string;
   date: string;
   amount: string;
-  kind: "money-in" | "money-out" | "declined";
+  kind: TransactionKind;
   pending: boolean;
 };
 
@@ -88,3 +91,26 @@ export type TransactionsState =
       paging: TransactionPaging;
       refreshing: boolean;
     };
+
+export type TransactionDetailsResult = {
+  transaction?: TransactionDetailsQuery["transaction"];
+  error?: Error;
+  retry: () => void;
+};
+
+export type TransactionDetails = {
+  merchant: string;
+  categoryId: string;
+  categoryName: string;
+  amount: string;
+  kind: TransactionKind;
+  pending: boolean;
+  fields: { label: string; value: string }[];
+  postingNote: string | null;
+};
+
+export type TransactionDetailsState =
+  | { status: "loading" }
+  | { status: "error"; onRetry: () => void }
+  | { status: "not-found" }
+  | { status: "ready"; details: TransactionDetails };

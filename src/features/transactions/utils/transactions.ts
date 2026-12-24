@@ -12,17 +12,18 @@ import type {
   TransactionTotal,
 } from "../types";
 import { buildClearFiltersHref } from "./transaction-controls";
+import { buildDetailsHref } from "./transaction-back-href";
 import { buildPageHref } from "./transaction-params";
 
 type TransactionNode = TransactionList["edges"][number]["node"];
 
-function buildRow(node: TransactionNode): TransactionRow {
+function buildRow(node: TransactionNode, search: string): TransactionRow {
   const declined = node.status === "DECLINED";
   const moneyIn = node.direction === "CREDIT" && !declined;
   const amount = formatMoney(node.amount.amountCents);
   return {
     id: node.id,
-    href: `/transactions/${node.id}`,
+    href: buildDetailsHref(node.id, search),
     merchant: node.merchant,
     categoryId: node.category.id,
     categoryName: node.category.name,
@@ -36,14 +37,21 @@ function buildRow(node: TransactionNode): TransactionRow {
 function buildGroups(
   nodes: TransactionNode[],
   byMonth: boolean,
+  search: string,
 ): TransactionGroup[] {
   if (!byMonth) {
-    return [{ id: "all", heading: null, rows: nodes.map(buildRow) }];
+    return [
+      {
+        id: "all",
+        heading: null,
+        rows: nodes.map((node) => buildRow(node, search)),
+      },
+    ];
   }
   const groups: TransactionGroup[] = [];
   for (const node of nodes) {
     const id = toJohannesburgDate(new Date(node.occurredAt)).slice(0, 7);
-    const row = buildRow(node);
+    const row = buildRow(node, search);
     const last = groups.at(-1);
     if (last?.id === id) last.rows.push(row);
     else groups.push({ id, heading: formatMonth(id), rows: [row] });
@@ -119,6 +127,7 @@ export function buildTransactionsState({
     groups: buildGroups(
       list.edges.map((edge) => edge.node),
       params.sort.startsWith("date"),
+      search,
     ),
     paging: buildPaging(list, search, refreshing),
     refreshing,

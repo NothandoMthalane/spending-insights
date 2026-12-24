@@ -36,9 +36,9 @@ export function TransactionList({ groups }: { groups: TransactionGroup[] }) {
                     <span className="block text-small text-muted">
                       {row.date} · {row.categoryName}
                     </span>
-                    <TransactionBadges row={row} />
+                    <TransactionBadges kind={row.kind} pending={row.pending} />
                   </span>
-                  <TransactionAmount row={row} />
+                  <TransactionAmount amount={row.amount} kind={row.kind} />
                   <ChevronRight
                     aria-hidden="true"
                     className="size-5 text-muted"
