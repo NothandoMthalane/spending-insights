@@ -43,6 +43,7 @@ jobs:
     name: docker-e2e
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - name: Build the image
