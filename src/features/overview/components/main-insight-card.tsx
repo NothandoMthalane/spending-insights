@@ -37,7 +37,7 @@ function DirectionIcon({ direction }: { direction: ChangeDirection | null }) {
 function Body({ state }: { state: MainInsightState }) {
   if (state.status === "loading") {
     return (
-      <div className="grid gap-3 desktop:grid-cols-[1fr_auto] desktop:items-center">
+      <div className="grid grid-cols-1 gap-3 desktop:grid-cols-[1fr_auto] desktop:items-center">
         <p className="sr-only">Loading your main insight</p>
         <div className="flex flex-col gap-2">
           <Skeleton className="h-lh w-full max-w-md" />

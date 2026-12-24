@@ -42,10 +42,10 @@ export function BalanceHeader({ state }: { state: BalanceState }) {
               <dd className="text-amount">
                 {ready
                   ? formatMoney(ready.availableCents)
-                  : placeholder("w-52")}
+                  : placeholder("w-full max-w-52")}
               </dd>
             </div>
-            <div className="flex gap-1 text-small text-muted desktop:justify-end">
+            <div className="flex flex-wrap gap-x-1 text-small text-muted desktop:justify-end">
               <dt>Current balance now</dt>
               <dd>
                 {ready ? formatMoney(ready.currentCents) : placeholder("w-24")}
