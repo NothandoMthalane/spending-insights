@@ -1,0 +1,49 @@
+import { ChevronRight } from "lucide-react";
+import Link from "next/link";
+import { CategoryAvatar } from "@/components/category-avatar";
+import type { TransactionGroup } from "../types";
+import { TransactionAmount } from "./transaction-amount";
+import { TransactionBadges } from "./transaction-badges";
+
+export function TransactionList({ groups }: { groups: TransactionGroup[] }) {
+  return (
+    <div className="desktop:hidden">
+      {groups.map((group) => (
+        <section key={group.id} aria-labelledby={`list-${group.id}`}>
+          <h3
+            id={`list-${group.id}`}
+            className="mt-3 text-label text-muted first:mt-0"
+          >
+            {group.heading}
+          </h3>
+          <ul>
+            {group.rows.map((row) => (
+              <li key={row.id} className="border-b border-line last:border-b-0">
+                <Link
+                  href={row.href}
+                  className="grid min-h-11 grid-cols-[36px_minmax(0,1fr)_auto_20px] items-center gap-x-3 rounded-md py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  <CategoryAvatar categoryId={row.categoryId} />
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium">
+                      {row.merchant}
+                    </span>
+                    <span className="block text-small text-muted">
+                      {row.date} · {row.categoryName}
+                    </span>
+                    <TransactionBadges row={row} />
+                  </span>
+                  <TransactionAmount row={row} />
+                  <ChevronRight
+                    aria-hidden="true"
+                    className="size-5 text-muted"
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
